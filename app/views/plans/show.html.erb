@@ -1,0 +1,72 @@
+<% content_for :title, @event.name %>
+<div class="sq-header">
+  <div>
+    <h1 class="sq-title text-lime">It's a plan.</h1>
+    <p class="sq-sub">
+      <%= @winner.name %> won<%= " with #{pluralize(@votes, 'vote')}" if @votes.positive? %>. Everyone can see it in the group chat.
+    </p>
+  </div>
+  <span class="chip chip-lime">Event status: confirmed</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="sq-card sq-card-accent p-4 p-lg-5">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <span class="icon-badge" style="padding: 12px; border-radius: 14px"><%= icon("sparkles", size: 24) %></span>
+        <div>
+          <h2 class="fw-bold mb-0" style="font-size: 40px; letter-spacing: -.04em"><%= @winner.name %></h2>
+          <div class="small text-muted-sq"><%= @event.name %> · <%= @group.name %></div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <span class="text-muted-sq"><%= icon("calendar") %></span><span class="label">When</span>
+        <span class="fw-semibold"><%= @event.starts_at&.strftime("%a %-d %b · %H:%M") || "To be decided" %></span>
+      </div>
+      <div class="detail-row">
+        <span class="text-muted-sq"><%= icon("pin") %></span><span class="label">Where</span>
+        <span class="fw-semibold"><%= @event.location.presence || @winner.location.presence || "To be decided" %></span>
+      </div>
+      <div class="detail-row">
+        <span class="text-muted-sq"><%= icon("wallet") %></span><span class="label">Budget</span>
+        <span class="fw-semibold"><%= @winner.price_per_person ? "€#{@winner.price_per_person} per person" : "—" %></span>
+      </div>
+      <div class="detail-row">
+        <span class="text-muted-sq"><%= icon("users") %></span><span class="label">Going</span>
+        <%= avatar_stack(@going.map(&:user), size: 28) %>
+        <span class="fw-semibold"><%= pluralize(@going.size, "friend") %></span>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <%= link_to event_chat_path(@event), class: "btn btn-lime" do %><%= icon("message", size: 16) %> Open group chat<% end %>
+        <% if @event.starts_at %>
+          <%= link_to google_calendar_url(@event), class: "btn btn-outline-sq", target: "_blank", rel: "noopener" do %>
+            <%= icon("calendar", size: 16) %> Add to calendar
+          <% end %>
+        <% end %>
+        <%= link_to "Plan something else", new_group_event_path(@group), class: "btn btn-ghost" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="sq-card d-flex flex-column gap-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">Group chat</h5>
+        <span class="chip chip-lime"><%= pluralize(@recent.size, "message") %></span>
+      </div>
+      <% @recent.each do |message| %>
+        <% mine = message.participant_id == @participant.id %>
+        <div class="msg <%= 'mine' if mine %>" style="max-width: 100%">
+          <% unless mine %><%= avatar(message.participant.user, size: 28) %><% end %>
+          <div class="bubble">
+            <% unless mine %><div class="bubble-author"><%= message.participant.user.display_name %></div><% end %>
+            <%= message.content %>
+          </div>
+        </div>
+      <% end %>
+      <%= link_to event_chat_path(@event), class: "btn btn-outline-sq w-100" do %>Open group chat <%= icon("arrow", size: 16) %><% end %>
+    </div>
+  </div>
+</div>

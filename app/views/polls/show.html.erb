@@ -1,0 +1,82 @@
+<%= render "shared/event_header",
+           title: "Pick your favourite.",
+           subtitle: "One vote each. The group's top choice becomes the plan.",
+           step: 4 %>
+<% total_votes = @voter_ids.size %>
+<% top_votes = @options.map { |option| option.poll_votes.size }.max.to_i %>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="sq-card d-flex flex-column gap-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="sq-label">Poll</div>
+          <h5 class="fw-bold mb-0">What are we doing?</h5>
+        </div>
+        <span class="chip chip-lime"><%= total_votes %> of <%= @participants.size %> voted</span>
+      </div>
+
+      <% @options.each do |option| %>
+        <% votes = option.poll_votes %>
+        <% mine = @my_vote&.poll_option_id == option.id %>
+        <% leading = votes.size == top_votes && top_votes.positive? %>
+        <div class="sq-row option d-flex flex-column gap-3 <%= 'mine' if mine %>">
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="flex-grow-1" style="min-width: 0">
+              <div class="fw-semibold"><%= option.activity.name %></div>
+              <div class="small text-muted-sq">
+                <%= [option.activity.price_label, option.activity.duration_label, option.activity.location].compact.join(" · ") %>
+              </div>
+            </div>
+            <% if votes.any? %><%= avatar_stack(votes.map { |vote| vote.participant.user }, size: 26) %><% end %>
+            <% if mine %><span class="chip chip-lime">Your vote</span><% end %>
+            <span class="vote-count"><%= pluralize(votes.size, "vote") %></span>
+            <% if @event.voting? && !mine %>
+              <%= button_to "Vote", event_poll_votes_path(@event, poll_option_id: option.id), class: "btn btn-sm btn-outline-sq" %>
+            <% end %>
+          </div>
+          <div class="bar bar-thin <%= 'bar-blue' unless leading %>">
+            <span style="width: <%= total_votes.positive? ? (votes.size * 100 / total_votes) : 0 %>%"></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="col-xl-4 d-flex flex-column gap-4">
+    <div class="sq-card">
+      <div class="sq-label mb-2"><%= @poll.open? ? "Voting closes in" : "Voting" %></div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-lime"><%= icon("clock", size: 22) %></span>
+        <span class="fw-bold" style="font-size: 28px; letter-spacing: -.03em">
+          <%= @poll.open? && @poll.closes_at ? distance_of_time_in_words(Time.current, @poll.closes_at) : "Closed" %>
+        </span>
+      </div>
+      <p class="small text-muted-sq mt-2 mb-0">The organiser closes the vote. Ties go to the idea that was suggested first.</p>
+    </div>
+
+    <div class="sq-card">
+      <h5 class="fw-bold mb-3">Who voted</h5>
+      <div class="d-flex flex-column gap-3">
+        <% @participants.each do |person| %>
+          <div class="d-flex align-items-center gap-3">
+            <%= avatar(person.user, size: 28) %>
+            <span class="flex-grow-1 fw-medium small"><%= person == @participant ? "You" : person.user.display_name %></span>
+            <% if @voter_ids.include?(person.id) %>
+              <span class="chip chip-lime">Voted</span>
+            <% else %>
+              <span class="chip">Waiting</span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @event.voting? && organiser? %>
+      <%= button_to "Close vote & make it a plan", close_event_poll_path(@event), class: "btn btn-lime w-100",
+                    form: { data: { turbo_confirm: "Close the vote now? The idea with the most votes becomes the plan." } } %>
+    <% elsif @event.confirmed? %>
+      <%= link_to event_plan_path(@event), class: "btn btn-lime w-100" do %>See the plan <%= icon("arrow", size: 16) %><% end %>
+    <% end %>
+  </div>
+</div>

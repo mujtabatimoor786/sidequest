@@ -1,0 +1,39 @@
+<% content_for :title, "Create account" %>
+<div class="auth">
+  <%= render "shared/hero" %>
+
+  <div class="auth-panel">
+    <div class="sq-card auth-card">
+      <h2 class="fw-bold mb-1" style="letter-spacing:-.03em">Create your account</h2>
+      <p class="text-muted-sq mb-4">It takes 20 seconds. Then invite your friends.</p>
+
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "d-flex flex-column gap-3" }) do |f| %>
+        <%= render "devise/shared/error_messages", resource: resource %>
+        <div>
+          <%= f.label :name, "Your name", class: "form-label" %>
+          <%= f.text_field :name, autofocus: true, autocomplete: "name", class: "form-control", placeholder: "Alex" %>
+        </div>
+        <div>
+          <%= f.label :email, class: "form-label" %>
+          <%= f.email_field :email, autocomplete: "email", class: "form-control", placeholder: "you@example.com" %>
+        </div>
+        <div>
+          <%= f.label :password, class: "form-label" %>
+          <% if @minimum_password_length %>
+            <span class="small text-muted-sq">(at least <%= @minimum_password_length %> characters)</span>
+          <% end %>
+          <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
+        </div>
+        <div>
+          <%= f.label :password_confirmation, "Repeat password", class: "form-label" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+        </div>
+        <%= f.submit "Create account", class: "btn btn-lime w-100" %>
+      <% end %>
+
+      <p class="text-center small text-muted-sq mt-4 mb-0">
+        Already have an account? <%= link_to "Log in", new_session_path(resource_name), class: "fw-semibold" %>
+      </p>
+    </div>
+  </div>
+</div>

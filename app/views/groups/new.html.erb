@@ -1,0 +1,23 @@
+<% content_for :title, "New group" %>
+<div class="sq-header">
+  <div>
+    <h1 class="sq-title">New group</h1>
+    <p class="sq-sub">Your crew, your friends, your usual suspects.</p>
+  </div>
+</div>
+
+<div class="sq-card" style="max-width: 560px">
+  <%= form_with model: @group, class: "d-flex flex-column gap-3" do |f| %>
+    <% if @group.errors.any? %>
+      <div class="sq-row small" style="border-color: var(--sq-orange)"><%= @group.errors.full_messages.to_sentence %></div>
+    <% end %>
+    <div>
+      <%= f.label :name, "Group name", class: "form-label" %>
+      <%= f.text_field :name, class: "form-control", placeholder: "The Usuals", autofocus: true %>
+    </div>
+    <div class="d-flex gap-2">
+      <%= f.submit "Create group", class: "btn btn-lime" %>
+      <%= link_to "Cancel", groups_path, class: "btn btn-ghost" %>
+    </div>
+  <% end %>
+</div>

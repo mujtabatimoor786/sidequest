@@ -1,0 +1,59 @@
+<% content_for :title, @group.name %>
+<div class="sq-header">
+  <div>
+    <h1 class="sq-title"><%= @group.name %></h1>
+    <p class="sq-sub"><%= pluralize(@members.size, "member") %> · <%= pluralize(@events.size, "event") %></p>
+  </div>
+  <%= link_to new_group_event_path(@group), class: "btn btn-lime" do %>
+    <%= icon("plus", size: 16) %> New event
+  <% end %>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="sq-card">
+      <h5 class="fw-bold mb-3">Events</h5>
+      <% if @events.empty? %>
+        <p class="text-muted-sq mb-0">Nothing planned yet. Start with an idea — even a vague one.</p>
+      <% else %>
+        <div class="d-flex flex-column gap-2">
+          <% @events.each do |event| %>
+            <%= link_to event_path(event), class: "sq-row d-flex align-items-center gap-3" do %>
+              <span class="icon-box"><%= icon("calendar") %></span>
+              <div class="flex-grow-1" style="min-width:0">
+                <div class="fw-semibold text-truncate"><%= event.name %></div>
+                <div class="small text-muted-sq text-truncate"><%= event.description.presence || "No description" %></div>
+              </div>
+              <%= status_chip(event) %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="col-xl-4 d-flex flex-column gap-4">
+    <div class="sq-card">
+      <h5 class="fw-bold mb-3">Members</h5>
+      <div class="d-flex flex-column gap-3">
+        <% @members.each do |member| %>
+          <div class="d-flex align-items-center gap-3">
+            <%= avatar(member.user, size: 32) %>
+            <span class="flex-grow-1 fw-medium"><%= member.user.display_name %><%= " (you)" if member.user == current_user %></span>
+            <span class="chip <%= 'chip-lime' if member.organiser? %>"><%= member.role.capitalize %></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="sq-card">
+      <h5 class="fw-bold mb-1">Invite friends</h5>
+      <p class="small text-muted-sq">Anyone with this link can join the group.</p>
+      <div class="sq-row d-flex align-items-center gap-2 py-2">
+        <span class="text-muted-sq"><%= icon("link", size: 16) %></span>
+        <input class="form-control border-0 bg-transparent p-0 small" readonly value="<%= join_url(@group.invite_token) %>" aria-label="Invite link">
+        <button type="button" class="btn btn-sm btn-outline-sq" data-copy="<%= join_url(@group.invite_token) %>">Copy</button>
+      </div>
+    </div>
+  </div>
+</div>

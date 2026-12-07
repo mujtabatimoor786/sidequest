@@ -1,0 +1,9 @@
+<% if resource.errors.any? %>
+  <div class="sq-row" style="border-color: var(--sq-orange)">
+    <ul class="mb-0 ps-3 small">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

@@ -1,0 +1,19 @@
+<%# locals: event, current (1-4) %>
+<% steps = [
+     ["Create", nil],
+     ["Availability", event_availability_path(event)],
+     ["Ideas", event_ideas_path(event)],
+     ["Vote & plan", event.poll ? event_poll_path(event) : nil]
+   ] %>
+<nav class="sq-steps" aria-label="Planning steps">
+  <% steps.each_with_index do |(label, path), index| %>
+    <% number = index + 1 %>
+    <% state = number < current ? "done" : (number == current ? "current" : "") %>
+    <% content = number < current ? icon("check", size: 14) + label : "#{number}  #{label}" %>
+    <% if path && number != current %>
+      <%= link_to content, path, class: "sq-step #{state}" %>
+    <% else %>
+      <span class="sq-step <%= state %>"><%= content %></span>
+    <% end %>
+  <% end %>
+</nav>

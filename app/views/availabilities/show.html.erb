@@ -1,0 +1,119 @@
+<%= render "shared/event_header",
+           title: "When is everyone free?",
+           subtitle: "Shared calendar and budgets from #{pluralize(@participants.size, 'participant')}.",
+           step: 2 %>
+<% best_day = @best&.first %>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <%= form_with url: event_availability_path(@event), method: :patch do %>
+      <div class="sq-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h5 class="fw-bold mb-0">Shared calendar · <%= short_day(@days.first) %> – <%= short_day(@days.last) %></h5>
+          <div class="d-flex gap-3 small text-muted-sq">
+            <span class="d-inline-flex align-items-center gap-2"><span class="legend-swatch" style="background: var(--sq-lime-soft)"></span>Free</span>
+            <span class="d-inline-flex align-items-center gap-2"><span class="legend-swatch" style="background: var(--sq-lime)"></span>Best date / you</span>
+          </div>
+        </div>
+
+        <div class="cal-wrap">
+          <div class="cal" style="--days: <%= @days.size %>">
+            <div></div>
+            <% @days.each do |day| %>
+              <div class="cal-head <%= 'best' if day == best_day %>"><%= day.strftime("%a") %><br><%= day.day %></div>
+            <% end %>
+
+            <% @participants.each do |person| %>
+              <% mine = person == @participant %>
+              <% free = person.availabilities.map(&:available_on) %>
+              <div class="cal-name">
+                <%= avatar(person.user, size: 28) %>
+                <span><%= mine ? "You" : person.user.display_name %></span>
+              </div>
+              <% @days.each do |day| %>
+                <% if mine %>
+                  <input type="checkbox" class="btn-check" name="dates[]" value="<%= day.iso8601 %>"
+                         id="day-<%= day.iso8601 %>" autocomplete="off" <%= "checked" if free.include?(day) %>>
+                  <label class="cal-cell" for="day-<%= day.iso8601 %>" title="<%= short_day(day) %>"></label>
+                <% else %>
+                  <span class="cal-cell <%= 'on' if free.include?(day) %> <%= 'best' if day == best_day %>"></span>
+                <% end %>
+              <% end %>
+            <% end %>
+
+            <div class="small fw-semibold text-muted-sq">Free</div>
+            <% counts = @event.availability_counts %>
+            <% @days.each do |day| %>
+              <div class="cal-total <%= 'best' if day == best_day %>"><%= counts.fetch(day, 0) %>/<%= @participants.size %></div>
+            <% end %>
+          </div>
+        </div>
+        <p class="small text-muted-sq mt-3 mb-0">Tap the days in your row to mark when you're free.</p>
+      </div>
+
+      <div class="sq-card mt-4">
+        <h5 class="fw-bold mb-3">Your budget and preferences</h5>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="budget">Budget per person</label>
+            <div class="input-group">
+              <span class="input-group-text">€</span>
+              <input type="number" min="0" step="1" class="form-control" id="budget" name="budget"
+                     value="<%= @participant.budget %>" placeholder="30">
+            </div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label" for="preferences">Preferences</label>
+            <input type="text" class="form-control" id="preferences" name="preferences" maxlength="200"
+                   value="<%= @participant.preferences %>" placeholder="Vegetarian, not too late, indoors…">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-lime mt-3"><%= icon("check", size: 16) %> Save my availability</button>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="col-xl-4 d-flex flex-column gap-4">
+    <div class="sq-card sq-card-accent">
+      <div class="sq-label mb-2">Best date</div>
+      <% if @best %>
+        <div class="fw-bold" style="font-size: 32px; letter-spacing: -.03em"><%= best_day.strftime("%a %-d %b") %></div>
+        <div class="d-flex align-items-center gap-2 text-lime fw-medium mt-1">
+          <%= icon("clock", size: 16) %> <%= @best.last %> of <%= @participants.size %> free
+        </div>
+      <% else %>
+        <p class="text-muted-sq mb-0">No dates yet — mark your free days in the calendar.</p>
+      <% end %>
+    </div>
+
+    <div class="sq-card">
+      <% budgets = @participants.map(&:budget).compact %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Budgets</h5>
+        <% if budgets.any? %><span class="chip chip-lime">€<%= budgets.min %>–<%= budgets.max %> range</span><% end %>
+      </div>
+      <% max_budget = [budgets.max.to_i, 1].max %>
+      <div class="d-flex flex-column gap-3">
+        <% @participants.each do |person| %>
+          <div class="d-flex align-items-center gap-3">
+            <span class="small fw-medium text-truncate" style="width: 64px"><%= person == @participant ? "You" : person.user.display_name %></span>
+            <div class="bar"><span style="width: <%= person.budget ? (person.budget * 100 / max_budget) : 0 %>%"></span></div>
+            <span class="small fw-semibold" style="width: 40px; text-align: right"><%= person.budget ? "€#{person.budget}" : "—" %></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if organiser? %>
+      <%= button_to generate_event_ideas_path(@event), class: "btn btn-lime w-100",
+                    data: { turbo_submits_with: "Thinking…" } do %>
+        <%= icon("sparkles", size: 16) %> Get AI ideas
+      <% end %>
+      <%= link_to "Skip — add ideas myself", event_ideas_path(@event), class: "btn btn-ghost w-100" %>
+    <% else %>
+      <%= link_to event_ideas_path(@event), class: "btn btn-outline-sq w-100" do %>
+        See ideas <%= icon("arrow", size: 16) %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

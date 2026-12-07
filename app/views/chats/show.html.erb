@@ -1,0 +1,67 @@
+<% content_for :title, "#{@group.name} chat" %>
+<div class="sq-header">
+  <div>
+    <h1 class="sq-title"><%= @group.name %></h1>
+    <p class="sq-sub">Group chat · <%= @event.name %></p>
+  </div>
+  <%= avatar_stack(@members.map(&:user), size: 32) %>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="sq-card chat">
+      <% if @event.confirmed? && @event.activity %>
+        <div class="pinned">
+          <%= icon("pinned", size: 16) %>
+          <span class="text-truncate">
+            Plan: <%= @event.activity.name %><%= " · #{@event.starts_at.strftime('%a %-d %b · %H:%M')}" if @event.starts_at %><%= " · €#{@event.activity.price_per_person} pp" if @event.activity.price_per_person %>
+          </span>
+          <%= link_to "View plan →", event_plan_path(@event) %>
+        </div>
+      <% end %>
+
+      <div class="chat-messages" id="messages" data-autoscroll>
+        <% if @messages.empty? %>
+          <p class="text-center text-muted-sq my-auto">No messages yet. Say hi to the group!</p>
+        <% end %>
+        <% @messages.each do |message| %>
+          <% mine = message.participant_id == @participant.id %>
+          <div class="msg <%= 'mine' if mine %>">
+            <% unless mine %><%= avatar(message.participant.user, size: 28) %><% end %>
+            <div>
+              <div class="bubble">
+                <% unless mine %><div class="bubble-author"><%= message.participant.user.display_name %></div><% end %>
+                <%= message.content %>
+              </div>
+              <div class="msg-time <%= 'text-end' if mine %>"><%= message.created_at.strftime("%a %H:%M") %></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <%= form_with url: event_group_messages_path(@event), class: "chat-composer", id: "composer" do %>
+        <input type="text" name="content" class="form-control" placeholder="Message <%= @group.name %>…"
+               autocomplete="off" required maxlength="1000" autofocus>
+        <button type="submit" class="btn btn-lime px-3" aria-label="Send"><%= icon("send", size: 18) %></button>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="sq-card">
+      <h5 class="fw-bold mb-3">Members</h5>
+      <div class="d-flex flex-column gap-3">
+        <% @members.each do |member| %>
+          <div class="d-flex align-items-center gap-3">
+            <%= avatar(member.user, size: 32) %>
+            <span class="flex-grow-1 fw-medium"><%= member.user == current_user ? "You" : member.user.display_name %></span>
+            <span class="chip <%= 'chip-lime' if member.organiser? %>"><%= member.role.capitalize %></span>
+          </div>
+        <% end %>
+      </div>
+      <%= link_to new_group_event_path(@group), class: "btn btn-outline-sq w-100 mt-4" do %>
+        <%= icon("plus", size: 16) %> Plan next event
+      <% end %>
+    </div>
+  </div>
+</div>

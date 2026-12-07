@@ -1,0 +1,12 @@
+<div class="auth">
+  <%= render "shared/hero" %>
+
+  <div class="auth-panel">
+    <div class="sq-card auth-card d-flex flex-column gap-3">
+      <h2 class="fw-bold mb-0" style="letter-spacing:-.03em">Ready for your next sidequest?</h2>
+      <p class="text-muted-sq mb-2">Create an account or log in to start planning with your friends.</p>
+      <%= link_to "Create account", new_user_registration_path, class: "btn btn-lime w-100" %>
+      <%= link_to "Log in", new_user_session_path, class: "btn btn-outline-sq w-100" %>
+    </div>
+  </div>
+</div>

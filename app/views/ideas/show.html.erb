@@ -1,0 +1,112 @@
+<%= render "shared/event_header",
+           title: "Ideas that fit your group.",
+           subtitle: "The planning assistant turns availability, budgets and preferences into ideas.",
+           step: 3 %>
+<% dots = %w[lime teal orange blue gold] %>
+
+<div class="row g-4">
+  <!-- Planning assistant chat -->
+  <div class="col-xl-5">
+    <div class="sq-card chat">
+      <div class="chat-header">
+        <span class="icon-badge"><%= icon("sparkles", size: 16) %></span>
+        <span class="fw-bold flex-grow-1">Planning assistant</span>
+        <span class="chip chip-lime">Group-aware</span>
+      </div>
+
+      <div class="chat-messages" id="ai-messages" data-autoscroll>
+        <% if @messages.empty? %>
+          <div class="msg">
+            <span class="icon-badge p-1"><%= icon("sparkles", size: 16) %></span>
+            <div class="bubble">Hi! I know everyone's free days, budgets and preferences. Ask me anything about the plan<%= ", or press “Generate ideas”" if organiser? %>.</div>
+          </div>
+        <% end %>
+        <% @messages.each do |message| %>
+          <% if message.role == "user" %>
+            <div class="msg mine"><div class="bubble"><%= message.content %></div></div>
+          <% else %>
+            <div class="msg">
+              <span class="icon-badge p-1"><%= icon("sparkles", size: 16) %></span>
+              <div class="bubble"><%= message.content %></div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+
+      <% unless @assistant_ready %>
+        <div class="px-3 pb-2 small" style="color: var(--sq-orange)">
+          Add your API key to the <code>.env</code> file and restart the server to switch on the assistant.
+        </div>
+      <% end %>
+      <%= form_with url: event_ai_messages_path(@event), class: "chat-composer" do %>
+        <input type="text" name="content" class="form-control" placeholder="Ask for more ideas…" autocomplete="off" required maxlength="2000">
+        <button type="submit" class="btn btn-lime px-3" aria-label="Send" data-turbo-submits-with="…"><%= icon("send", size: 16) %></button>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Activity ideas -->
+  <div class="col-xl-7 d-flex flex-column gap-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <h5 class="fw-bold mb-0">Activities <span class="text-muted-sq fw-normal">(<%= @activities.size %>)</span></h5>
+      <% if organiser? %>
+        <%= button_to generate_event_ideas_path(@event), class: "btn btn-sm btn-outline-sq",
+                      data: { turbo_submits_with: "Thinking…" } do %>
+          <%= icon("sparkles", size: 14) %> Generate ideas
+        <% end %>
+      <% end %>
+    </div>
+
+    <%= form_with url: event_poll_path(@event), method: :post, class: "d-flex flex-column gap-3",
+                  data: { turbo_confirm: (@event.poll ? "This replaces the current vote. Continue?" : nil) } do %>
+      <% if @activities.empty? %>
+        <div class="sq-card text-muted-sq">No ideas yet. Ask the assistant, or add your own idea below.</div>
+      <% end %>
+
+      <% @activities.each_with_index do |activity, index| %>
+        <% tag_name = organiser? ? :label : :div %>
+        <%= content_tag tag_name, class: "sq-card idea", for: ("activity-#{activity.id}" if organiser?) do %>
+          <span class="dot dot-<%= dots[index % dots.size] %>"></span>
+          <div class="flex-grow-1" style="min-width:0">
+            <div class="fw-bold"><%= activity.name %></div>
+            <% if activity.description.present? %>
+              <div class="small text-muted-sq"><%= activity.description %></div>
+            <% end %>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <% [activity.price_label, activity.duration_label, activity.location].compact.each do |info| %>
+                <span class="chip"><%= info %></span>
+              <% end %>
+              <% if @event.activity == activity %><span class="chip chip-lime">Winner</span><% end %>
+            </div>
+          </div>
+          <% if organiser? %>
+            <input class="form-check-input" type="checkbox" name="activity_ids[]" value="<%= activity.id %>"
+                   id="activity-<%= activity.id %>" checked>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if organiser? && @activities.any? %>
+        <button type="submit" class="btn btn-lime w-100">
+          Send ticked ideas to group vote <%= icon("arrow", size: 16) %>
+        </button>
+      <% elsif @event.poll %>
+        <%= link_to event_poll_path(@event), class: "btn btn-lime w-100" do %>Go to the vote <%= icon("arrow", size: 16) %><% end %>
+      <% elsif !organiser? %>
+        <p class="small text-muted-sq mb-0">The organiser will send the best ideas to a group vote.</p>
+      <% end %>
+    <% end %>
+
+    <details class="sq-card">
+      <summary><%= icon("plus", size: 16) %> Add your own idea</summary>
+      <%= form_with model: Activity.new, url: event_activities_path(@event), class: "row g-3 mt-1" do |f| %>
+        <div class="col-md-6"><%= f.label :name, class: "form-label" %><%= f.text_field :name, class: "form-control", required: true, placeholder: "Karaoke" %></div>
+        <div class="col-md-6"><%= f.label :location, class: "form-label" %><%= f.text_field :location, class: "form-control", placeholder: "Bairro Alto" %></div>
+        <div class="col-12"><%= f.label :description, class: "form-label" %><%= f.text_field :description, class: "form-control", placeholder: "Why the group will love it" %></div>
+        <div class="col-6"><%= f.label :price_per_person, "Price per person (€)", class: "form-label" %><%= f.number_field :price_per_person, min: 0, class: "form-control" %></div>
+        <div class="col-6"><%= f.label :duration_minutes, "Duration (minutes)", class: "form-label" %><%= f.number_field :duration_minutes, min: 0, step: 15, class: "form-control" %></div>
+        <div class="col-12"><%= f.submit "Add idea", class: "btn btn-outline-sq" %></div>
+      <% end %>
+    </details>
+  </div>
+</div>

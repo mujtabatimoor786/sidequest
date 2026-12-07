@@ -1,0 +1,9 @@
+<%# locals: title, subtitle, step %>
+<% content_for :title, @event.name %>
+<div class="sq-header">
+  <div>
+    <h1 class="sq-title"><%= title %></h1>
+    <p class="sq-sub"><%= subtitle %></p>
+  </div>
+  <%= render "shared/steps", event: @event, current: step %>
+</div>

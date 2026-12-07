@@ -1,0 +1,64 @@
+<% content_for :title, "Your groups" %>
+<div class="sq-header">
+  <div>
+    <h1 class="sq-title">Your groups</h1>
+    <p class="sq-sub">Pick a crew and start something.</p>
+  </div>
+  <%= link_to new_group_path, class: "btn btn-lime" do %>
+    <%= icon("plus", size: 16) %> New group
+  <% end %>
+</div>
+
+<% if @groups.empty? %>
+  <div class="sq-card text-center py-5">
+    <span class="icon-badge mb-3"><%= icon("users", size: 22) %></span>
+    <h4 class="fw-bold">No groups yet</h4>
+    <p class="text-muted-sq">Create a group, then share the invite link with your friends.</p>
+    <%= link_to "Create your first group", new_group_path, class: "btn btn-lime" %>
+  </div>
+<% else %>
+  <div class="row g-4 mb-4">
+    <% @groups.each do |group| %>
+      <% latest = group.latest_event %>
+      <div class="col-md-6 col-xl-4">
+        <%= link_to group_path(group), class: "sq-card h-100 d-flex flex-column gap-3" do %>
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <h5 class="fw-bold mb-0"><%= group.name %></h5>
+            <span class="chip"><%= group.organiser?(current_user) ? "Organiser" : "Member" %></span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <%= avatar_stack(group.users.first(6), size: 32) %>
+            <span class="small text-muted-sq"><%= pluralize(group.members.size, "member") %></span>
+          </div>
+          <div class="divider mt-auto"></div>
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <span class="small fw-medium text-truncate"><%= latest ? latest.name : "Start an idea" %></span>
+            <%= latest ? status_chip(latest) : content_tag(:span, "No event yet", class: "chip") %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="sq-card">
+    <h5 class="fw-bold mb-3">Recent events</h5>
+    <% if @events.empty? %>
+      <p class="text-muted-sq mb-0">No events yet. Open a group and press “New event”.</p>
+    <% else %>
+      <div class="d-flex flex-column gap-2">
+        <% @events.each do |event| %>
+          <%= link_to event_path(event), class: "sq-row d-flex align-items-center gap-3" do %>
+            <span class="icon-box"><%= icon("calendar") %></span>
+            <div class="flex-grow-1" style="min-width:0">
+              <div class="fw-semibold text-truncate"><%= event.name %></div>
+              <div class="small text-muted-sq">
+                <%= event.group.name %><%= " · #{event.starts_at.strftime('%a %-d %b, %H:%M')}" if event.starts_at %>
+              </div>
+            </div>
+            <%= status_chip(event) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
