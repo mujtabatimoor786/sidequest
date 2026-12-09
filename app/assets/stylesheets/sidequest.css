@@ -209,6 +209,114 @@ details.sq-card summary::-webkit-details-marker { display: none; }
 .auth-card { width: 440px; max-width: 100%; padding: 40px; }
 .feature { display: flex; align-items: center; gap: 12px; font-size: 15px; }
 
+/* Quest map: the idea → availability → vote → plan journey, drawn once on load.
+   Timeline (s): trail 0.3–2.1 · stops as the line reaches them · friends meet 1.5–2.5 · goal glows 2.5 */
+.quest-map {
+  --draw: 1.8s; --start: .3s;
+  position: relative; margin: 8px 0 0; width: 100%; max-width: 560px; aspect-ratio: 560 / 300;
+  container-type: inline-size;
+}
+.quest-map-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.quest-map-path { fill: none; stroke: var(--sq-border); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 9; }
+.quest-map-reveal {
+  fill: none; stroke: #fff; stroke-width: 14; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: quest-draw var(--draw) linear var(--start) forwards;
+}
+@keyframes quest-draw { to { stroke-dashoffset: 0; } }
+
+.quest-stop {
+  /* when the trail reaches each stop, as a share of the drawing time */
+  --at: calc(var(--start) + var(--draw) * var(--reach, 0));
+  position: absolute; left: var(--x); top: var(--y);
+  display: flex; align-items: center; gap: 10px;
+}
+.quest-stop:nth-of-type(2) { --reach: .31; }
+.quest-stop:nth-of-type(3) { --reach: .58; }
+.quest-stop:nth-of-type(4) { --reach: 1; }
+.quest-stop-dot {
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; flex-shrink: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--sq-surface); border: 1px solid var(--sq-border); color: var(--sq-muted);
+  opacity: 0; transform: scale(.4);
+  animation: quest-pop .45s cubic-bezier(.34, 1.56, .64, 1) var(--at) forwards;
+}
+.quest-stop-label {
+  position: absolute; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--sq-muted);
+  opacity: 0; animation: quest-fade .4s ease-out calc(var(--at) + .1s) forwards;
+}
+.quest-stop-below .quest-stop-label { top: 24px; left: 0; transform: translateX(-50%); }
+.quest-stop-right .quest-stop-label { top: 0; left: 26px; transform: translateY(-50%); }
+.quest-stop-below-start .quest-stop-label { top: 24px; left: -17px; }
+.quest-stop-left .quest-stop-label { top: 0; right: 26px; transform: translateY(-50%); }
+.quest-stop-goal .quest-stop-dot {
+  width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  background: var(--sq-lime); border-color: var(--sq-lime); color: var(--sq-bg);
+  animation: quest-pop .45s cubic-bezier(.34, 1.56, .64, 1) var(--at) forwards,
+             quest-glow 1.2s ease-out calc(var(--at) + .5s) 1;
+}
+.quest-stop-goal .quest-stop-label { top: 30px; color: var(--sq-text); font-weight: 600; font-size: 15px; }
+@keyframes quest-pop { to { opacity: 1; transform: scale(1); } }
+@keyframes quest-fade { to { opacity: 1; } }
+@keyframes quest-glow {
+  0%   { box-shadow: 0 0 0 0 rgba(185, 240, 107, .55); }
+  100% { box-shadow: 0 0 0 22px rgba(185, 240, 107, 0); }
+}
+
+/* The friends gather just above the plan */
+.quest-friends { position: absolute; left: 83.9%; top: 80%; display: flex; transform: translate(-50%, -64px); }
+.quest-friend {
+  width: 30px; height: 30px; font-size: 12px; margin-left: -7px;
+  opacity: 0; transform: translate(calc(var(--fx) * 1cqw), calc(var(--fy) * 1cqw));
+  animation: quest-gather 2.2s cubic-bezier(.65, 0, .35, 1) calc(var(--start) + var(--i) * .07s) forwards;
+}
+.quest-friend:first-child { margin-left: 0; }
+@keyframes quest-gather {
+  15%, 45% { opacity: 1; transform: translate(calc(var(--fx) * 1cqw), calc(var(--fy) * 1cqw)); }
+  100%     { opacity: 1; transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-map *, .quest-map *::before { animation: none !important; }
+  .quest-map-reveal { stroke-dashoffset: 0; }
+  .quest-stop-dot, .quest-stop-label, .quest-friend { opacity: 1; transform: none; }
+  .quest-stop-below .quest-stop-label { transform: translateX(-50%); }
+  .quest-stop-right .quest-stop-label, .quest-stop-left .quest-stop-label { transform: translateY(-50%); }
+}
+
+/* Sign-in form */
+.auth-card { transition: border-color .2s; }
+.auth-card.is-error { border-color: rgba(242, 164, 111, .6); animation: auth-shake .42s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes auth-shake {
+  15%, 85% { transform: translateX(-2px); }
+  30%, 70% { transform: translateX(5px); }
+  45%      { transform: translateX(-7px); }
+  57%      { transform: translateX(7px); }
+}
+.auth-error {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 14px;
+  background: rgba(242, 164, 111, .1); border: 1px solid rgba(242, 164, 111, .35); color: var(--sq-text);
+}
+.auth-error svg { color: var(--sq-orange); flex-shrink: 0; margin-top: 1px; }
+.form-control { transition: border-color .15s, box-shadow .15s; }
+.password-field { position: relative; }
+.password-field .form-control { padding-right: 52px; }
+.password-toggle {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--sq-muted);
+  display: inline-flex; align-items: center; justify-content: center; transition: color .15s, background-color .15s;
+}
+.password-toggle:hover { color: var(--sq-text); background: var(--sq-surface); }
+.password-toggle:focus-visible { outline: 2px solid var(--sq-lime); outline-offset: 1px; color: var(--sq-text); }
+.password-toggle .icon-hide, .password-toggle[aria-pressed="true"] .icon-show { display: none; }
+.password-toggle[aria-pressed="true"] .icon-hide { display: inline; }
+.btn-lime { transition: background-color .15s, transform .1s; }
+.btn-lime:active { transform: scale(.98); }
+.btn-lime:disabled { opacity: .75; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-card.is-error { animation: none; }
+  .btn-lime:active { transform: none; }
+}
+
 /* ---------- Flash messages ---------- */
 .sq-flashes { position: fixed; top: 16px; right: 16px; z-index: 1080; width: min(420px, calc(100vw - 32px)); }
 .sq-flashes .alert { border-radius: 12px; background: var(--sq-surface); color: var(--sq-text); border: 1px solid var(--sq-border); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
@@ -227,5 +335,6 @@ details.sq-card summary::-webkit-details-marker { display: none; }
   .auth-hero { padding: 48px 24px; }
   .auth-panel { width: 100%; border-left: none; border-top: 1px solid var(--sq-border); }
   .auth-card { padding: 28px; }
+  .quest-map { display: none; }
   .chat { height: 70vh; }
 }

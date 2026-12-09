@@ -7,11 +7,38 @@
   <p class="text-muted-sq fs-5 mb-0" style="max-width: 540px">
     Start with an idea, even a vague one. Your friends share when they're free, and SideQuest does the rest.
   </p>
-  <div class="d-flex flex-column gap-3">
-    <% ["Share availability and budget in one tap",
-        "AI ideas that fit the whole group",
-        "Vote, decide, done — straight into the group chat"].each do |feature| %>
-      <div class="feature"><span class="icon-badge p-1"><%= icon("check", size: 14) %></span><%= feature %></div>
+
+  <%# How every event moves in SideQuest: idea → availability → vote → plan.
+      Drawn once on page load; the friends meet at the final stop. %>
+  <figure class="quest-map" aria-label="How a plan comes together: someone has an idea, everyone shares when they're free, the group votes, and it's a plan.">
+    <svg class="quest-map-trail" viewBox="0 0 560 300" aria-hidden="true">
+      <defs>
+        <mask id="quest-trail-reveal" maskUnits="userSpaceOnUse">
+          <path class="quest-map-reveal" pathLength="1" d="M48 56 C150 20 250 40 330 84 C410 128 280 180 150 200 C70 212 330 290 470 240" />
+        </mask>
+      </defs>
+      <path class="quest-map-path" mask="url(#quest-trail-reveal)" d="M48 56 C150 20 250 40 330 84 C410 128 280 180 150 200 C70 212 330 290 470 240" />
+    </svg>
+
+    <% [
+         { icon: "sparkles", label: "Someone has an idea",               x: 48,  y: 56,  side: "below-start" },
+         { icon: "calendar", label: "Everyone shares when they're free", x: 330, y: 84,  side: "right" },
+         { icon: "vote",     label: "The group votes",                   x: 150, y: 200, side: "left" },
+         { icon: "flag",     label: "It's a plan",                       x: 470, y: 240, side: "below", goal: true }
+       ].each_with_index do |stop, index| %>
+      <div class="quest-stop quest-stop-<%= stop[:side] %><%= " quest-stop-goal" if stop[:goal] %>"
+           style="--x: <%= stop[:x] / 5.6 %>%; --y: <%= stop[:y] / 3.0 %>%; --i: <%= index %>">
+        <span class="quest-stop-dot"><%= icon(stop[:icon], size: stop[:goal] ? 18 : 15) %></span>
+        <span class="quest-stop-label"><%= stop[:label] %></span>
+      </div>
     <% end %>
-  </div>
+
+    <%# Friends start scattered across the map and meet at the plan. Offsets are in % of the map. %>
+    <div class="quest-friends" aria-hidden="true">
+      <% [["A", "lime", -71, -26], ["M", "teal", -21, -22], ["J", "orange", -53, -1],
+          ["R", "blue", -7, -10], ["S", "gold", -64, 10]].each_with_index do |(initial, color, fx, fy), index| %>
+        <span class="avatar avatar-<%= color %> avatar-ring quest-friend" style="--fx: <%= fx %>; --fy: <%= fy %>; --i: <%= index %>"><%= initial %></span>
+      <% end %>
+    </div>
+  </figure>
 </section>

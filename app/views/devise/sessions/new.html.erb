@@ -1,20 +1,38 @@
 <% content_for :title, "Log in" %>
+<%# A failed login is shown inside the card (and stays) instead of as a toast that fades after 3s. %>
+<% login_error = flash[:alert].presence
+   flash.delete(:alert) %>
 <div class="auth">
   <%= render "shared/hero" %>
 
   <div class="auth-panel">
-    <div class="sq-card auth-card">
+    <div class="sq-card auth-card<%= " is-error" if login_error %>">
       <h2 class="fw-bold mb-1" style="letter-spacing:-.03em">Welcome back</h2>
-      <p class="text-muted-sq mb-4">Log in to plan your next sidequest.</p>
+      <p class="text-muted-sq mb-4">Log in to see what your groups are planning.</p>
 
       <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "d-flex flex-column gap-3" }) do |f| %>
+        <% if login_error %>
+          <div class="auth-error" role="alert">
+            <%= icon("alert", size: 16) %>
+            <span><%= login_error %></span>
+          </div>
+        <% end %>
+
         <div>
           <%= f.label :email, class: "form-label" %>
           <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", placeholder: "you@example.com" %>
         </div>
         <div>
           <%= f.label :password, class: "form-label" %>
-          <%= f.password_field :password, autocomplete: "current-password", class: "form-control", placeholder: "••••••••" %>
+          <div class="password-field" data-controller="password-visibility">
+            <%= f.password_field :password, autocomplete: "current-password", class: "form-control", placeholder: "••••••••",
+                                            data: { password_visibility_target: "input" } %>
+            <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false"
+                    data-password-visibility-target="toggle" data-action="password-visibility#toggle">
+              <span class="icon-show"><%= icon("eye", size: 18) %></span>
+              <span class="icon-hide"><%= icon("eye-off", size: 18) %></span>
+            </button>
+          </div>
         </div>
         <div class="d-flex justify-content-between align-items-center">
           <% if devise_mapping.rememberable? %>
@@ -25,7 +43,7 @@
           <% end %>
           <%= link_to "Forgot password?", new_password_path(resource_name), class: "small fw-semibold" %>
         </div>
-        <%= f.submit "Log in", class: "btn btn-lime w-100" %>
+        <%= f.submit "Log in", class: "btn btn-lime w-100", data: { turbo_submits_with: "Logging in…" } %>
       <% end %>
 
       <p class="text-center small text-muted-sq mt-4 mb-0">
