@@ -1,5 +1,12 @@
 # Demo data for SideQuest — run with: bin/rails db:seed
 # Every demo user has the password "password123".
+#
+# This wipes all users and groups, so in production it only runs when
+# SEED_DEMO=1 is set (e.g. for a demo deploy).
+if Rails.env.production? && ENV["SEED_DEMO"] != "1"
+  puts "Skipping demo seeds in production (set SEED_DEMO=1 to load them)."
+  return
+end
 
 puts "Cleaning the database..."
 Group.destroy_all
