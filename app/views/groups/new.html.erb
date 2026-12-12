@@ -9,7 +9,7 @@
 <div class="sq-card" style="max-width: 560px">
   <%= form_with model: @group, class: "d-flex flex-column gap-3" do |f| %>
     <% if @group.errors.any? %>
-      <div class="sq-row small" style="border-color: var(--sq-orange)"><%= @group.errors.full_messages.to_sentence %></div>
+      <div class="sq-row small" style="border-color: var(--sq-warn)"><%= @group.errors.full_messages.to_sentence %></div>
     <% end %>
     <div>
       <%= f.label :name, "Group name", class: "form-label" %>

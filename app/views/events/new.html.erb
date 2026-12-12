@@ -18,7 +18,7 @@
       <div class="sq-label mb-3">New event · <%= @group.name %></div>
       <%= form_with model: [@group, @event], class: "d-flex flex-column gap-3" do |f| %>
         <% if @event.errors.any? %>
-          <div class="sq-row small" style="border-color: var(--sq-orange)"><%= @event.errors.full_messages.to_sentence %></div>
+          <div class="sq-row small" style="border-color: var(--sq-warn)"><%= @event.errors.full_messages.to_sentence %></div>
         <% end %>
         <div>
           <%= f.label :name, "Event name", class: "form-label" %>
@@ -47,7 +47,7 @@
       <div class="row g-3">
         <% @group.members.includes(:user).each do |member| %>
           <div class="col-4">
-            <div class="sq-row text-center d-flex flex-column align-items-center gap-2 py-3" style="border-color: var(--sq-lime)">
+            <div class="sq-row text-center d-flex flex-column align-items-center gap-2 py-3" style="border-color: var(--sq-accent-line)">
               <%= avatar(member.user, size: 44) %>
               <span class="fw-semibold small text-truncate w-100"><%= member.user.display_name %></span>
             </div>

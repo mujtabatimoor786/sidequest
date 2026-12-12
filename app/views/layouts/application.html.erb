@@ -3,6 +3,7 @@
   <head>
     <title><%= content_for?(:title) ? "#{yield(:title)} · SideQuest" : "SideQuest · Social planning, reimagined" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= render "shared/theme_boot" %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -44,6 +45,7 @@
         </main>
       </div>
     <% else %>
+      <div class="theme-corner"><%= render "shared/theme_switch", label: false %></div>
       <%= yield %>
     <% end %>
   </body>

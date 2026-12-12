@@ -1,0 +1,13 @@
+<%# Sets the theme before the first paint, so pages never flash the wrong colours.
+    A saved choice wins; until there is one, SideQuest follows the device. %>
+<meta name="theme-color" content="#0B1220">
+<script>
+  (() => {
+    let saved = null;
+    try { saved = localStorage.getItem("sq-theme"); } catch (_) { /* storage blocked: follow the device */ }
+    const device = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    const theme = saved === "light" || saved === "dark" ? saved : device;
+    document.documentElement.dataset.bsTheme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#EAF0F7" : "#0B1220";
+  })();
+</script>
