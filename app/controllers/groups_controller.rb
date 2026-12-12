@@ -1,7 +1,9 @@
 class GroupsController < ApplicationController
   def index
     @groups = current_user.groups.includes(:events, members: :user).order(:name)
-    @events = Event.where(group: @groups).includes(:group).order(created_at: :desc).limit(6)
+    events = Event.where(group: @groups).includes(:group, :poll).order(created_at: :desc).limit(6)
+    # Events that need this person come first
+    @steps = events.map { |event| NextStep.for_user(event, current_user) }.partition(&:your_turn?).flatten
   end
 
   def show

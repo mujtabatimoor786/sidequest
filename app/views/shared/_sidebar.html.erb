@@ -4,7 +4,7 @@
     <small>Social planning, reimagined</small>
   <% end %>
 
-  <nav class="sq-nav">
+  <nav class="sq-nav" data-controller="nav">
     <%= nav_link "Groups", groups_path, "users", active: controller_name == "groups" %>
 
     <% if defined?(@event) && @event&.persisted? %>

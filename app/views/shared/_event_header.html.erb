@@ -7,3 +7,4 @@
   </div>
   <%= render "shared/steps", event: @event, current: step %>
 </div>
+<%= render "shared/next_step", step: NextStep.for(@event, @participant, organiser: organiser?) %>

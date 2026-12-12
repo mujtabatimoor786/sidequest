@@ -6,7 +6,8 @@
 
 <div class="row g-4">
   <div class="col-xl-8">
-    <%= form_with url: event_availability_path(@event), method: :patch do %>
+    <%= form_with url: event_availability_path(@event), method: :patch,
+                  data: { controller: "unsaved", action: "input->unsaved#changed" } do %>
       <div class="sq-card">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <h5 class="fw-bold mb-0">Shared calendar · <%= short_day(@days.first) %> – <%= short_day(@days.last) %></h5>
@@ -69,6 +70,11 @@
           </div>
         </div>
         <button type="submit" class="btn btn-lime mt-3"><%= icon("check", size: 16) %> Save my availability</button>
+      </div>
+
+      <div class="save-bar" data-unsaved-target="bar" role="status" hidden>
+        <span class="fw-medium">You have unsaved changes</span>
+        <button type="submit" class="btn btn-sm btn-lime">Save</button>
       </div>
     <% end %>
   </div>

@@ -204,6 +204,27 @@ a.sq-row:hover, a.sq-card:hover { border-color: var(--sq-muted); }
 a.sq-step:hover { border-color: var(--sq-muted); color: var(--sq-text); }
 a.sq-step.done:hover { color: var(--sq-accent-text); }
 
+/* ---------- Next step ---------- */
+.next-step {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; padding: 14px 18px;
+  background: var(--sq-surface); border: 1px solid var(--sq-border); border-radius: 14px;
+}
+.next-step-turn { border-color: var(--sq-accent-line); background: color-mix(in srgb, var(--sq-lime-soft) 60%, var(--sq-surface)); }
+.next-step-icon { color: var(--sq-muted); display: inline-flex; }
+.next-step-turn .next-step-icon { color: var(--sq-accent-text); }
+.next-step-text { flex: 1 1 240px; min-width: 0; }
+.next-step-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.next-step-actions:empty { display: none; }
+.chip-turn { background: var(--sq-lime); border-color: transparent; color: var(--sq-on-lime); font-weight: 600; }
+
+/* Stays in view until the changes are saved */
+.save-bar {
+  position: sticky; bottom: 16px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 16px; padding: 12px 12px 12px 18px; border-radius: 14px;
+  background: var(--sq-surface); border: 1px solid var(--sq-accent-line); box-shadow: var(--sq-shadow);
+}
+.save-bar[hidden] { display: none; }
+
 /* ---------- Shared calendar ---------- */
 .cal-wrap { overflow-x: auto; }
 .cal { display: grid; grid-template-columns: 140px repeat(var(--days), minmax(34px, 1fr)); gap: 6px; align-items: center; min-width: 640px; }
@@ -432,9 +453,12 @@ details.sq-card summary::-webkit-details-marker { display: none; }
 /* ---------- Mobile ---------- */
 @media (max-width: 991px) {
   .sq-app { flex-direction: column; }
-  .sq-sidebar { position: static; width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 16px; }
-  .sq-logo { padding: 0 12px 0 0; }
-  .sq-nav { flex-direction: row; flex-wrap: wrap; flex: 1 1 100%; order: 3; }
+  .sq-sidebar { position: static; width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 16px; }
+  .sq-logo { padding: 0; }
+  .sq-logo small, .sq-user .fw-semibold { display: none; }
+  .sq-user { padding: 0; background: none; border: 0; gap: 10px; }
+  .sq-nav { flex-direction: row; flex: 1 1 100%; order: 3; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 4px 16px 0; }
+  .sq-nav-link { flex-shrink: 0; gap: 8px; padding: 8px 12px; font-size: 14px; }
   .sq-nav-label { display: none; }
   .sq-sidebar .theme-switch { margin-left: auto; padding: 10px; }
   .sq-sidebar .theme-switch-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

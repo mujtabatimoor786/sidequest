@@ -9,12 +9,18 @@
   <% end %>
 </div>
 
+<% alone = @members.size == 1 %>
+<% if alone %>
+  <div class="mb-4"><%= render "groups/invite", group: @group, alone: true %></div>
+<% end %>
+
 <div class="row g-4">
   <div class="col-xl-8">
     <div class="sq-card">
       <h5 class="fw-bold mb-3">Events</h5>
       <% if @events.empty? %>
-        <p class="text-muted-sq mb-0">Nothing planned yet. Start with an idea — even a vague one.</p>
+        <p class="text-muted-sq">Nothing planned yet. Start with an idea, even a vague one.</p>
+        <%= link_to "Plan your first event", new_group_event_path(@group), class: "btn btn-outline-sq" %>
       <% else %>
         <div class="d-flex flex-column gap-2">
           <% @events.each do |event| %>
@@ -46,14 +52,6 @@
       </div>
     </div>
 
-    <div class="sq-card">
-      <h5 class="fw-bold mb-1">Invite friends</h5>
-      <p class="small text-muted-sq">Anyone with this link can join the group.</p>
-      <div class="sq-row d-flex align-items-center gap-2 py-2">
-        <span class="text-muted-sq"><%= icon("link", size: 16) %></span>
-        <input class="form-control border-0 bg-transparent p-0 small" readonly value="<%= join_url(@group.invite_token) %>" aria-label="Invite link">
-        <button type="button" class="btn btn-sm btn-outline-sq" data-copy="<%= join_url(@group.invite_token) %>">Copy</button>
-      </div>
-    </div>
+    <%= render "groups/invite", group: @group unless alone %>
   </div>
 </div>

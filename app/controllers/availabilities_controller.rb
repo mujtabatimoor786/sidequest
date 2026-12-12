@@ -11,7 +11,7 @@ class AvailabilitiesController < ApplicationController
   end
 
   def update
-    dates = Array(params[:dates]).filter_map { |value| Date.iso8601(value) rescue nil }.uniq
+    dates = Array(params[:dates]).filter_map { |value| Date.iso8601(value) rescue nil }.uniq & @event.planning_days
 
     Participant.transaction do
       @participant.availabilities.destroy_all
@@ -23,7 +23,7 @@ class AvailabilitiesController < ApplicationController
       )
     end
 
-    redirect_to event_availability_path(@event), notice: "Saved! The group can now see when you're free."
+    redirect_to event_availability_path(@event), notice: "Saved! The group can see when you're free."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to event_availability_path(@event), alert: e.record.errors.full_messages.to_sentence
   end

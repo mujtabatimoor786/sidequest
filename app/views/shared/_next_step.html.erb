@@ -1,0 +1,18 @@
+<%# locals: (step:) -%>
+<%# Tells this person what to do next. The button is left out on the page it would lead to. %>
+<% path = next_step_path(step) %>
+<section class="next-step<%= " next-step-turn" if step.your_turn? %>" aria-label="Next step">
+  <span class="next-step-icon"><%= icon(step.your_turn? ? "arrow" : "clock", size: 18) %></span>
+  <div class="next-step-text">
+    <div class="fw-bold"><%= step.title %></div>
+    <div class="small text-muted-sq"><%= step.text %></div>
+  </div>
+  <div class="next-step-actions">
+    <% if step.remind? %>
+      <button type="button" class="btn btn-sm btn-outline-sq" data-copy="<%= join_url(step.event.group.invite_token) %>">Copy invite link</button>
+    <% end %>
+    <% unless current_page?(path) %>
+      <%= link_to next_step_button(step), path, class: "btn btn-sm #{step.your_turn? ? "btn-lime" : "btn-outline-sq"}" %>
+    <% end %>
+  </div>
+</section>

@@ -5,7 +5,7 @@
   <div class="auth-panel">
     <div class="sq-card auth-card">
       <h2 class="fw-bold mb-1" style="letter-spacing:-.03em">Create your account</h2>
-      <p class="text-muted-sq mb-4">It takes 20 seconds. Then invite your friends.</p>
+      <p class="text-muted-sq mb-4"><%= (group = invited_group) ? "Then you'll join #{group.name}." : "It takes 20 seconds. Then invite your friends." %></p>
 
       <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "d-flex flex-column gap-3" }) do |f| %>
         <%= render "devise/shared/error_messages", resource: resource %>

@@ -13,11 +13,14 @@
   <div class="sq-card text-center py-5">
     <span class="icon-badge mb-3"><%= icon("users", size: 22) %></span>
     <h4 class="fw-bold">No groups yet</h4>
-    <p class="text-muted-sq">Create a group, then share the invite link with your friends.</p>
+    <p class="text-muted-sq">Create a group, then share the invite link with your friends.<br>Got an invite link? Open it and you'll join that group.</p>
     <%= link_to "Create your first group", new_group_path, class: "btn btn-lime" %>
   </div>
 <% else %>
-  <div class="row g-4 mb-4">
+  <%# Events move above the groups when one of them is waiting for this person %>
+  <% turn = @steps.any?(&:your_turn?) %>
+  <div class="d-flex flex-column">
+  <div class="row g-4 mb-4 <%= "order-2" if turn %>">
     <% @groups.each do |group| %>
       <% latest = group.latest_event %>
       <div class="col-md-6 col-xl-4">
@@ -40,13 +43,14 @@
     <% end %>
   </div>
 
-  <div class="sq-card">
-    <h5 class="fw-bold mb-3">Recent events</h5>
-    <% if @events.empty? %>
+  <div class="sq-card <%= "order-1 mb-4" if turn %>">
+    <h5 class="fw-bold mb-3">Your events</h5>
+    <% if @steps.empty? %>
       <p class="text-muted-sq mb-0">No events yet. Open a group and press “New event”.</p>
     <% else %>
       <div class="d-flex flex-column gap-2">
-        <% @events.each do |event| %>
+        <% @steps.each do |step| %>
+          <% event = step.event %>
           <%= link_to event_path(event), class: "sq-row d-flex align-items-center gap-3" do %>
             <span class="icon-box"><%= icon("calendar") %></span>
             <div class="flex-grow-1" style="min-width:0">
@@ -55,10 +59,11 @@
                 <%= event.group.name %><%= " · #{event.starts_at.strftime('%a %-d %b, %H:%M')}" if event.starts_at %>
               </div>
             </div>
-            <%= status_chip(event) %>
+            <%= next_step_chip(step) %>
           <% end %>
         <% end %>
       </div>
     <% end %>
+  </div>
   </div>
 <% end %>

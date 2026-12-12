@@ -64,6 +64,12 @@ module ApplicationHelper
     end
   end
 
+  # The group someone was invited to, while they log in or sign up (see InvitationsController)
+  def invited_group
+    token = session["user_return_to"].to_s[%r{\A/join/([^/?]+)\z}, 1]
+    Group.find_by(invite_token: token) if token
+  end
+
   def short_day(date)
     date.strftime("%a %-d %b")
   end

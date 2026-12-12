@@ -28,15 +28,17 @@ class Event < ApplicationRecord
     STATUS_LABELS[status]
   end
 
-  # The 14 days shown in the shared calendar
+  # The 14 days shown in the shared calendar. Days that have passed drop off while planning.
   def planning_days(length = 14)
     start = (created_at || Time.current).to_date
+    start = [start, Date.current].max unless confirmed?
     (start...(start + length)).to_a
   end
 
-  # { date => number of people free }
+  # { date => number of people free }, without days that have passed while planning
   def availability_counts
-    availabilities.group(:available_on).count
+    days = confirmed? ? availabilities : availabilities.where(available_on: Date.current..)
+    days.group(:available_on).count
   end
 
   # [date, count] with the most people free (earliest date wins a tie)

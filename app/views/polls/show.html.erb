@@ -45,14 +45,20 @@
 
   <div class="col-xl-4 d-flex flex-column gap-4">
     <div class="sq-card">
-      <div class="sq-label mb-2"><%= @poll.open? ? "Voting closes in" : "Voting" %></div>
+      <div class="sq-label mb-2"><%= @event.voting? && @poll.open? ? "Voting closes in" : "Voting" %></div>
       <div class="d-flex align-items-center gap-2">
         <span class="text-lime"><%= icon("clock", size: 22) %></span>
         <span class="fw-bold" style="font-size: 28px; letter-spacing: -.03em">
-          <%= @poll.open? && @poll.closes_at ? distance_of_time_in_words(Time.current, @poll.closes_at) : "Closed" %>
+          <% if !@event.voting? %>
+            Closed
+          <% elsif !@poll.open? %>
+            Time's up
+          <% else %>
+            <%= @poll.closes_at ? distance_of_time_in_words(Time.current, @poll.closes_at) : "No end time" %>
+          <% end %>
         </span>
       </div>
-      <p class="small text-muted-sq mt-2 mb-0">The organiser closes the vote. Ties go to the idea that was suggested first.</p>
+      <p class="small text-muted-sq mt-2 mb-0">You can still vote until the organiser closes it. Ties go to the idea that was suggested first.</p>
     </div>
 
     <div class="sq-card">

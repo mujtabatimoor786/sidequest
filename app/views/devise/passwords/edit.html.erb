@@ -1,0 +1,27 @@
+<% content_for :title, "Choose a new password" %>
+<div class="auth">
+  <%= render "shared/hero" %>
+
+  <div class="auth-panel">
+    <div class="sq-card auth-card">
+      <h2 class="fw-bold mb-4" style="letter-spacing:-.03em">Choose a new password</h2>
+
+      <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: "d-flex flex-column gap-3" }) do |f| %>
+        <%= render "devise/shared/error_messages", resource: resource %>
+        <%= f.hidden_field :reset_password_token %>
+        <div>
+          <%= f.label :password, "New password", class: "form-label" %>
+          <% if @minimum_password_length %>
+            <span class="small text-muted-sq">(at least <%= @minimum_password_length %> characters)</span>
+          <% end %>
+          <%= f.password_field :password, autofocus: true, autocomplete: "new-password", class: "form-control" %>
+        </div>
+        <div>
+          <%= f.label :password_confirmation, "Repeat new password", class: "form-label" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+        </div>
+        <%= f.submit "Save new password", class: "btn btn-lime w-100" %>
+      <% end %>
+    </div>
+  </div>
+</div>

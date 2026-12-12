@@ -1,0 +1,17 @@
+<% content_for :title, "Join #{@group.name}" %>
+<% organiser = @members.find(&:organiser?)&.user %>
+<div class="auth">
+  <%= render "shared/hero" %>
+
+  <div class="auth-panel">
+    <div class="sq-card auth-card d-flex flex-column gap-3">
+      <%= avatar_stack(@members.first(6).map(&:user), size: 40) %>
+      <h2 class="fw-bold mb-0" style="letter-spacing:-.03em">You're invited to <%= @group.name %></h2>
+      <p class="text-muted-sq mb-2">
+        <%= organiser ? "#{organiser.display_name} wants you there." : "Your friends want you there." %> Join to share when you're free and vote on what to do.
+      </p>
+      <%= link_to "Create account and join", new_user_registration_path, class: "btn btn-lime w-100" %>
+      <%= link_to "I have an account", new_user_session_path, class: "btn btn-outline-sq w-100" %>
+    </div>
+  </div>
+</div>

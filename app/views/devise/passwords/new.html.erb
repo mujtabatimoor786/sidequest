@@ -1,0 +1,22 @@
+<% content_for :title, "Reset your password" %>
+<div class="auth">
+  <%= render "shared/hero" %>
+
+  <div class="auth-panel">
+    <div class="sq-card auth-card">
+      <h2 class="fw-bold mb-1" style="letter-spacing:-.03em">Reset your password</h2>
+      <p class="text-muted-sq mb-4">Enter your email and we'll send you a link to choose a new one.</p>
+
+      <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "d-flex flex-column gap-3" }) do |f| %>
+        <%= render "devise/shared/error_messages", resource: resource %>
+        <div>
+          <%= f.label :email, class: "form-label" %>
+          <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", placeholder: "you@example.com" %>
+        </div>
+        <%= f.submit "Send the link", class: "btn btn-lime w-100" %>
+      <% end %>
+
+      <p class="text-center small text-muted-sq mt-4 mb-0"><%= link_to "Back to log in", new_session_path(resource_name), class: "fw-semibold" %></p>
+    </div>
+  </div>
+</div>
