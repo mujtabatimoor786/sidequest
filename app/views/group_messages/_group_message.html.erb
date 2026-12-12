@@ -1,0 +1,12 @@
+<%# locals: (group_message:, mine: false) -%>
+<%# Also sent live to everyone in the chat, so chat_controller.js decides there whether it is yours. %>
+<div class="msg <%= "mine" if mine %>" id="<%= dom_id(group_message) %>" data-chat-target="message" data-author="<%= group_message.participant_id %>">
+  <%= avatar(group_message.participant.user, size: 28) %>
+  <div>
+    <div class="bubble">
+      <div class="bubble-author"><%= group_message.participant.user.display_name %></div>
+      <span class="bubble-text"><%= group_message.content %></span>
+    </div>
+    <time class="msg-time d-block" datetime="<%= group_message.created_at.iso8601 %>"><%= group_message.created_at.strftime("%a %H:%M") %></time>
+  </div>
+</div>

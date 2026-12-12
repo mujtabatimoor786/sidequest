@@ -9,7 +9,7 @@
   </div>
   <div class="next-step-actions">
     <% if step.remind? %>
-      <button type="button" class="btn btn-sm btn-outline-sq" data-copy="<%= join_url(step.event.group.invite_token) %>">Copy invite link</button>
+      <%= render "shared/invite_button", group: step.event.group, event: step.event %>
     <% end %>
     <% unless current_page?(path) %>
       <%= link_to next_step_button(step), path, class: "btn btn-sm #{step.your_turn? ? "btn-lime" : "btn-outline-sq"}" %>

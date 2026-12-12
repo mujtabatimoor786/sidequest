@@ -1,4 +1,7 @@
 <% content_for :title, "Join #{@group.name}" %>
+<% content_for :share_title, "Join #{@group.name} on SideQuest" %>
+<% content_for :description, "Say when you're free, vote on what to do, and go." %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
 <% organiser = @members.find(&:organiser?)&.user %>
 <div class="auth">
   <%= render "shared/hero" %>

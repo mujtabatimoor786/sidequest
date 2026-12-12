@@ -1,12 +1,128 @@
-<div class="auth">
-  <%= render "shared/hero" %>
+<% content_for :own_header, "yes" %>
+<% content_for :head do %><%= stylesheet_link_tag "landing", "data-turbo-track": "reload" %><% end %>
+<%
+  days = [
+    { name: "Monday",    idea: "Pasta night at home, €8" },
+    { name: "Tuesday",   idea: "Pub quiz, €10" },
+    { name: "Wednesday", idea: "Cinema night, €9" },
+    { name: "Thursday",  idea: "Board game café, €12" },
+    { name: "Friday",    idea: "Bowling, €22" },
+    { name: "Saturday",  idea: "Sunset hike, free" },
+    { name: "Sunday",    idea: "Picnic in the park, €6" }
+  ]
+  friends = [["Maya", "teal", [4, 5]], ["João", "orange", [3, 5, 6]], ["Rita", "blue", [5, 6]], ["Leo", "gold", [1, 4, 5]]]
+  counts = days.each_index.map { |day| friends.count { |_, _, free| free.include?(day) } }
+%>
+<header class="lp-nav">
+  <%= link_to root_path, class: "sq-home-link", "aria-label": "SideQuest home" do %><%= render "shared/logo" %><% end %>
+  <nav class="lp-nav-links" aria-label="Account">
+    <%= render "shared/theme_switch", label: false %>
+    <%= link_to "Log in", new_user_session_path, class: "btn btn-ghost" %>
+    <%= link_to "Create account", new_user_registration_path, class: "btn btn-lime lp-nav-cta" %>
+  </nav>
+</header>
 
-  <div class="auth-panel">
-    <div class="sq-card auth-card d-flex flex-column gap-3">
-      <h2 class="fw-bold mb-0" style="letter-spacing:-.03em">Ready for your next sidequest?</h2>
-      <p class="text-muted-sq mb-2">Create an account or log in to start planning with your friends.</p>
-      <%= link_to "Create account", new_user_registration_path, class: "btn btn-lime w-100" %>
-      <%= link_to "Log in", new_user_session_path, class: "btn btn-outline-sq w-100" %>
+<section class="lp-hero">
+  <div class="lp-hero-text">
+    <h1>Less planning.<br>More doing.</h1>
+    <p>Your group chat has had the same “we should do something” since March. Find the day everyone is free, get ideas that fit, vote, and go.</p>
+    <div class="lp-actions">
+      <%= link_to "Start a plan", new_user_registration_path, class: "btn btn-lime btn-lg" %>
+      <%= link_to "See how it works", "#how", class: "btn btn-outline-sq btn-lg" %>
     </div>
   </div>
-</div>
+
+  <%# A working piece of the real product: the shared calendar %>
+  <div class="lp-demo" data-controller="best-day"
+       data-best-day-friends-value="<%= counts.to_json %>" data-best-day-people-value="<%= friends.size + 1 %>"
+       data-best-day-days-value="<%= days.to_json %>">
+    <fieldset>
+      <legend>Try it: which days are you free?</legend>
+      <div class="lp-cal">
+        <span></span>
+        <% days.each_with_index do |day, i| %><span class="lp-cal-day" data-day="<%= i %>"><%= day[:name].first(2) %></span><% end %>
+
+        <span class="lp-cal-name"><span class="avatar avatar-lime">Y</span><span>You</span></span>
+        <% days.each_with_index do |day, i| %>
+          <span>
+            <input type="checkbox" class="btn-check" id="demo-<%= i %>" autocomplete="off" aria-label="<%= day[:name] %>"
+                   data-best-day-target="day" data-action="best-day#update">
+            <label class="lp-cell lp-cell-you" for="demo-<%= i %>"></label>
+          </span>
+        <% end %>
+
+        <% friends.each do |name, color, free| %>
+          <span class="lp-cal-name"><span class="avatar avatar-<%= color %>"><%= name.first %></span><span><%= name %></span></span>
+          <% days.each_index do |i| %><span class="lp-cell <%= "on" if free.include?(i) %>" data-day="<%= i %>"></span><% end %>
+        <% end %>
+
+        <span class="lp-cal-name text-muted-sq">Free</span>
+        <% counts.each do |count| %><span class="lp-total" data-best-day-target="total"><%= count %></span><% end %>
+      </div>
+    </fieldset>
+    <div class="lp-result" aria-live="polite">
+      <strong data-best-day-target="result">Saturday works for 4 of 5. Can you make it?</strong>
+      <span>How about: <span data-best-day-target="idea">Sunset hike, free</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="lp-how" id="how">
+  <h2>From “we should” to “see you there”</h2>
+  <ol class="lp-steps">
+    <li>
+      <span class="lp-stop avatar-teal"><%= icon("calendar", size: 22) %></span>
+      <h3>Share when you're free</h3>
+      <p>Everyone taps their days and sets a budget. The best day shows itself.</p>
+    </li>
+    <li>
+      <span class="lp-stop avatar-orange"><%= icon("sparkles", size: 22) %></span>
+      <h3>Get ideas that fit</h3>
+      <p>The assistant knows the budgets, the vegetarian and the one who hates late nights.</p>
+    </li>
+    <li>
+      <span class="lp-stop avatar-blue"><%= icon("vote", size: 22) %></span>
+      <h3>Vote once</h3>
+      <p>One vote each. No forty-message thread, no “I'm fine with anything”.</p>
+    </li>
+    <li>
+      <span class="lp-stop avatar-lime"><%= icon("flag", size: 22) %></span>
+      <h3>It's a plan</h3>
+      <p>Day, place and price in one spot, in your calendar, with a chat for the details.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="lp-split">
+  <div>
+    <h2>One link gets everyone in</h2>
+    <p>Send it in the chat you already use, or let friends scan the code across the table. They sign up and land on the plan, not on an empty page.</p>
+  </div>
+  <div class="lp-chat" role="img" aria-label="Example: Alex shares an invite link in a group chat and Maya answers that she is free on Saturday.">
+    <div class="msg mine"><div class="bubble">ok let's actually do this</div></div>
+    <div class="msg mine"><div class="bubble lp-preview"><strong>Join The Usuals on SideQuest</strong><span>Say when you're free, vote on what to do, and go.</span></div></div>
+    <div class="msg"><span class="avatar avatar-teal">M</span><div class="bubble">that took 20 seconds. I'm free Saturday!</div></div>
+  </div>
+</section>
+
+<section class="lp-split lp-split-flip">
+  <div>
+    <h2>Ideas for your group, not for everyone</h2>
+    <p>Pick a mood and the assistant suggests things your group can afford, on a day you can all make. Don't like them? Ask again, or add your own.</p>
+  </div>
+  <div class="lp-ideas" role="img" aria-label="Example ideas: Bouldering for beginners, 14 euros, and Cook a three-course dinner together, 12 euros.">
+    <div class="moods"><span class="chip">Chill</span><span class="chip chip-turn">Active</span><span class="chip">Food</span><span class="chip">Outdoors</span></div>
+    <div class="sq-card idea"><span class="idea-icon avatar-blue"><%= icon("target", size: 20) %></span><div><b>Bouldering for beginners</b><div class="small text-muted-sq">€14 each. Inside Leo's €20 budget, done by nine for Sam.</div></div></div>
+    <div class="sq-card idea"><span class="idea-icon avatar-orange"><%= icon("food", size: 20) %></span><div><b>Cook three courses together</b><div class="small text-muted-sq">€12 each. Vegetarian, so João eats everything.</div></div></div>
+  </div>
+</section>
+
+<section class="lp-end">
+  <h2>What are you doing this weekend?</h2>
+  <%= link_to "Start a plan", new_user_registration_path, class: "btn btn-lg" %>
+</section>
+
+<footer class="lp-footer">
+  <%= render "shared/logo" %>
+  <span>Less planning, more doing.</span>
+</footer>

@@ -1,6 +1,8 @@
 # Chat with the planning assistant
 class AiMessagesController < ApplicationController
   include EventScoped
+  rate_limit to: 40, within: 1.hour, by: -> { current_user.id },
+             with: -> { redirect_to event_ideas_path(params[:event_id]), alert: "The assistant needs a break. Try again in an hour." }
 
   def create
     content = params[:content].to_s.strip
@@ -17,6 +19,6 @@ class AiMessagesController < ApplicationController
     redirect_to event_ideas_path(@event), alert: e.message
   rescue StandardError => e
     Rails.logger.error(e.full_message)
-    redirect_to event_ideas_path(@event), alert: "The planning assistant had a problem: #{e.message.truncate(160)}"
+    redirect_to event_ideas_path(@event), alert: "The planning assistant couldn't answer. Please try again."
   end
 end

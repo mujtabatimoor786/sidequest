@@ -12,6 +12,11 @@ class PlansController < ApplicationController
     @going = @event.participants.going.includes(member: :user)
     chat = @event.group_chat
     @recent = chat ? visible_messages(chat).includes(participant: { member: :user }).order(created_at: :desc).limit(3).reverse : []
+
+    respond_to do |format|
+      format.html
+      format.ics { send_data CalendarFile.new(@event).to_s, filename: "#{@event.name.parameterize.presence || "plan"}.ics", type: "text/calendar" }
+    end
   end
 
   # The organiser opens the plan to people outside the group, or closes it again

@@ -4,7 +4,10 @@
     <h1 class="sq-title"><%= @group.name %></h1>
     <p class="sq-sub">Group chat · <%= @event.name %></p>
   </div>
-  <%= avatar_stack(@members.map(&:user), size: 32) %>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <%= avatar_stack(@members.first(6).map(&:user), size: 32) %>
+    <%= render "shared/invite_button", group: @group, event: @event unless guest? %>
+  </div>
 </div>
 
 <div class="row g-4">
@@ -16,26 +19,15 @@
           <span class="text-truncate">
             Plan: <%= @event.activity.name %><%= " · #{@event.starts_at.strftime('%a %-d %b · %H:%M')}" if @event.starts_at %><%= " · €#{@event.activity.price_per_person} pp" if @event.activity.price_per_person %>
           </span>
-          <%= link_to "View plan →", event_plan_path(@event) %>
+          <%= link_to "View plan", event_plan_path(@event) %>
         </div>
       <% end %>
 
-      <div class="chat-messages" id="messages" data-autoscroll>
-        <% if @messages.empty? %>
-          <p class="text-center text-muted-sq my-auto">No messages yet. Say hi to the group!</p>
-        <% end %>
+      <%= turbo_stream_from @group_chat %>
+      <div class="chat-messages" id="messages" data-autoscroll data-controller="chat" data-chat-me-value="<%= @participant.id %>" role="log" aria-label="Messages">
+        <p class="chat-empty text-center text-muted-sq my-auto">No messages yet. Say hi to the group!</p>
         <% @messages.each do |message| %>
-          <% mine = message.participant_id == @participant.id %>
-          <div class="msg <%= 'mine' if mine %>">
-            <% unless mine %><%= avatar(message.participant.user, size: 28) %><% end %>
-            <div>
-              <div class="bubble">
-                <% unless mine %><div class="bubble-author"><%= message.participant.user.display_name %></div><% end %>
-                <%= message.content %>
-              </div>
-              <div class="msg-time <%= 'text-end' if mine %>"><%= message.created_at.strftime("%a %H:%M") %></div>
-            </div>
-          </div>
+          <%= render "group_messages/group_message", group_message: message, mine: message.participant_id == @participant.id %>
         <% end %>
       </div>
 

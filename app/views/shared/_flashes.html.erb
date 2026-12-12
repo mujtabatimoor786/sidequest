@@ -2,7 +2,7 @@
   <% flash.each do |type, message| %>
     <% next unless message.is_a?(String) %>
     <div class="alert alert-<%= type %> alert-dismissible fade show" role="alert"
-         data-controller="flash" data-flash-delay-value="3000">
+         data-controller="flash" data-flash-delay-value="<%= type == "alert" ? 8000 : 3000 %>">
       <%= message %>
       <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>

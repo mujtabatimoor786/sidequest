@@ -21,7 +21,27 @@ module ApplicationHelper
     "pinned" => '<line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>',
     "eye" => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     "eye-off" => '<path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/>',
-    "alert" => '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+    "alert" => '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    "share" => '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+    "mail" => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    "user-plus" => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    "close" => '<path d="M18 6 6 18M6 6l12 12"/>',
+    "food" => '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+    "music" => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    "mountain" => '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+    "film" => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/>',
+    "dice" => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/>',
+    "target" => '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'
+  }.freeze
+
+  # First match wins, so the more specific words come first
+  ACTIVITY_ICONS = {
+    /music|jazz|concert|karaoke|gig|danc/i => "music",
+    /cinema|film|movie|theat/i => "film",
+    /game|quiz|escape|puzzle|casino/i => "dice",
+    /hike|walk|beach|park|picnic|outdoor|trail|kayak|surf|garden|camp/i => "mountain",
+    /bowl|climb|boulder|football|tennis|volley|golf|sport|swim|yoga|skat|bike|cycl/i => "target",
+    /dinner|brunch|lunch|food|cook|restaurant|tapas|tasca|bbq|pizza|wine|café|cafe|bar\b|tasting/i => "food"
   }.freeze
 
   def icon(name, size: 18)
@@ -70,17 +90,65 @@ module ApplicationHelper
     Group.find_by(invite_token: token) if token
   end
 
+  def activity_icon(activity)
+    ACTIVITY_ICONS.find { |words, _| activity.name.match?(words) }&.last || "sparkles"
+  end
+
+  # The band on top of a card: a quest trail in one of the brand colours, always the same for the same record
+  TRAILS = [
+    "M-10 74 C60 10 120 96 190 44 S320 20 410 62",
+    "M-10 30 C70 84 130 4 200 52 S330 92 410 26",
+    "M-10 60 C50 60 90 14 150 30 S260 92 410 34"
+  ].freeze
+
+  def trail_cover(record, icon_name)
+    color = AVATAR_COLORS[record.id.to_i % AVATAR_COLORS.size]
+    trail = TRAILS[record.id.to_i % TRAILS.size]
+    content_tag(:div, class: "cover avatar-#{color}", "aria-hidden": true) do
+      %(<svg viewBox="0 0 400 88" preserveAspectRatio="none"><path d="#{trail}"/></svg>).html_safe +
+        content_tag(:span, icon(icon_name, size: 20), class: "cover-icon")
+    end
+  end
+
+  # "Today", "Tomorrow", "In 6 days"
+  def countdown(time)
+    days = (time.to_date - Date.current).to_i
+    case days
+    when 0 then "Today"
+    when 1 then "Tomorrow"
+    when 2.. then "In #{days} days"
+    else "Already happened"
+    end
+  end
+
+  def invite_text(group, event = nil)
+    planning = event && !event.confirmed? ? "We're planning #{event.name}." : "Let's plan something together."
+    "Join #{group.name} on SideQuest. #{planning}"
+  end
+
+  # Dark on white in both themes, so every camera can read it
+  def qr_code(url)
+    RQRCode::QRCode.new(url, level: :m)
+                   .as_svg(viewbox: true, use_path: true, color: "0B1220", module_size: 8)
+                   .html_safe
+  end
+
+  # The assistant sometimes answers with **bold** and # headings
+  def assistant_text(text)
+    html_escape(text).gsub(/^\s*\#{1,4}\s+/, "").gsub(/\*\*(.+?)\*\*/, '<strong>\1</strong>').html_safe
+  end
+
   def short_day(date)
     date.strftime("%a %-d %b")
   end
 
   def google_calendar_url(event)
-    start = event.starts_at.utc
+    start = event.starts_at
     finish = start + (event.activity&.duration_minutes || 120).minutes
     params = {
       action: "TEMPLATE",
       text: "#{event.activity&.name} · #{event.name}",
-      dates: "#{start.strftime('%Y%m%dT%H%M%SZ')}/#{finish.strftime('%Y%m%dT%H%M%SZ')}",
+      dates: "#{start.strftime('%Y%m%dT%H%M%S')}/#{finish.strftime('%Y%m%dT%H%M%S')}",
       location: event.location.to_s,
       details: "Planned with SideQuest"
     }

@@ -1,10 +1,7 @@
 <%# locals: (scene: false) -%>
 <%# scene: true shows the picture of friends planning instead of the animated quest map. %>
 <section class="auth-hero<%= " auth-hero-scene" if scene %>">
-  <div class="d-flex align-items-center gap-3">
-    <span class="sq-wordmark">SIDEQUEST</span>
-    <small class="text-muted-sq">Social planning, reimagined</small>
-  </div>
+  <div><%= link_to root_path, class: "sq-home-link", "aria-label": "SideQuest home" do %><%= render "shared/logo" %><% end %></div>
   <h1>Less planning.<br><span class="text-lime">More doing.</span></h1>
   <p class="text-muted-sq fs-5 mb-0" style="max-width: 540px">
     Start with an idea, even a vague one. Your friends share when they're free, and SideQuest does the rest.

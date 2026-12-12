@@ -1,10 +1,16 @@
 <%# locals: title, subtitle, step %>
 <% content_for :title, @event.name %>
+<% next_step = NextStep.for(@event, @participant, organiser: organiser?) %>
 <div class="sq-header">
   <div>
     <h1 class="sq-title"><%= title %></h1>
     <p class="sq-sub"><%= subtitle %></p>
   </div>
-  <%= render "shared/steps", event: @event, current: step %>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <%= render "shared/steps", event: @event, current: step %>
+    <% unless next_step.remind? # then the banner below has the button %>
+      <%= render "shared/invite_button", group: @group, event: @event %>
+    <% end %>
+  </div>
 </div>
-<%= render "shared/next_step", step: NextStep.for(@event, @participant, organiser: organiser?) %>
+<%= render "shared/next_step", step: next_step %>

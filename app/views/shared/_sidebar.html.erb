@@ -1,7 +1,6 @@
 <aside class="sq-sidebar">
   <%= link_to groups_path, class: "sq-logo" do %>
-    <span class="sq-wordmark">SIDEQUEST</span>
-    <small>Social planning, reimagined</small>
+    <%= render "shared/logo" %>
   <% end %>
 
   <nav class="sq-nav" data-controller="nav">

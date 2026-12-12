@@ -2,9 +2,12 @@
 <div class="sq-card<%= " sq-card-accent" if alone %>">
   <h5 class="fw-bold mb-1"><%= alone ? "First, invite your friends" : "Invite friends" %></h5>
   <p class="small text-muted-sq">Anyone with this link can join the group.<%= " Send it in the chat you already use." if alone %></p>
-  <div class="sq-row d-flex align-items-center gap-2 py-2">
-    <span class="text-muted-sq"><%= icon("link", size: 16) %></span>
-    <input class="form-control border-0 bg-transparent p-0 small" readonly value="<%= join_url(group.invite_token) %>" aria-label="Invite link">
-    <button type="button" class="btn btn-sm <%= alone ? "btn-lime" : "btn-outline-sq" %>" data-copy="<%= join_url(group.invite_token) %>">Copy</button>
-  </div>
+  <%= render "shared/share_invite", group: group %>
+  <% if group.organiser?(current_user) %>
+    <div class="small text-muted-sq mt-3 d-flex flex-wrap align-items-center gap-1">
+      Link shared too widely?
+      <%= button_to "Make a new link", group_invite_link_path(group), method: :patch, class: "link-button",
+                    form: { data: { turbo_confirm: "Make a new link? The old one stops working. Nobody leaves the group." } } %>
+    </div>
+  <% end %>
 </div>

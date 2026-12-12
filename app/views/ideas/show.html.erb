@@ -2,40 +2,53 @@
            title: "Ideas that fit your group.",
            subtitle: "The planning assistant turns availability, budgets and preferences into ideas.",
            step: 3 %>
-<% dots = %w[lime teal orange blue gold] %>
 
 <div class="row g-4">
   <!-- Planning assistant chat -->
   <div class="col-xl-5">
-    <div class="sq-card chat">
+    <div class="sq-card chat" data-controller="assistant"
+         data-action="turbo:submit-start->assistant#ask turbo:submit-end->assistant#answered">
       <div class="chat-header">
         <span class="icon-badge"><%= icon("sparkles", size: 16) %></span>
         <span class="fw-bold flex-grow-1">Planning assistant</span>
         <span class="chip chip-lime">Group-aware</span>
       </div>
 
-      <div class="chat-messages" id="ai-messages" data-autoscroll>
+      <div class="chat-messages" id="ai-messages" data-autoscroll data-assistant-target="messages" aria-live="polite">
         <% if @messages.empty? %>
           <div class="msg">
             <span class="icon-badge p-1"><%= icon("sparkles", size: 16) %></span>
-            <div class="bubble">Hi! I know everyone's free days, budgets and preferences. Ask me anything about the plan<%= ", or press “Generate ideas”" if organiser? %>.</div>
+            <div class="bubble">Hi! I know everyone's free days, budgets and preferences. Ask me anything about the plan.</div>
           </div>
         <% end %>
         <% @messages.each do |message| %>
           <% if message.role == "user" %>
-            <div class="msg mine"><div class="bubble"><%= message.content %></div></div>
+            <div class="msg mine"><div class="bubble"><span class="bubble-text"><%= message.content %></span></div></div>
           <% else %>
             <div class="msg">
               <span class="icon-badge p-1"><%= icon("sparkles", size: 16) %></span>
-              <div class="bubble"><%= message.content %></div>
+              <div class="bubble"><span class="bubble-text"><%= assistant_text(message.content) %></span></div>
             </div>
           <% end %>
         <% end %>
       </div>
+      <template data-assistant-target="typing">
+        <div class="msg"><span class="icon-badge p-1"><%= icon("sparkles", size: 16) %></span><div class="bubble typing"><span class="visually-hidden">The assistant is thinking</span><i></i><i></i><i></i></div></div>
+      </template>
 
-      <% unless @assistant_ready %>
+      <% if @assistant_ready %>
+        <div class="quick-questions" aria-label="Quick questions">
+          <% PlanningAssistant::QUICK_QUESTIONS.each do |label, question| %>
+            <%= button_to label, event_ai_messages_path(@event), params: { content: question }, class: "chip chip-button" %>
+          <% end %>
+        </div>
+      <% else %>
         <div class="px-3 pb-2 small" style="color: var(--sq-warn)">
-          Add your API key to the <code>.env</code> file and restart the server to switch on the assistant.
+          <% if Rails.env.local? %>
+            Add your API key to the <code>.env</code> file and restart the server to switch on the assistant.
+          <% else %>
+            The assistant is switched off right now. You can still add your own ideas.
+          <% end %>
         </div>
       <% end %>
       <%= form_with url: event_ai_messages_path(@event), class: "chat-composer" do %>
@@ -46,27 +59,40 @@
   </div>
 
   <!-- Activity ideas -->
-  <div class="col-xl-7 d-flex flex-column gap-3">
-    <div class="d-flex justify-content-between align-items-center">
-      <h5 class="fw-bold mb-0">Activities <span class="text-muted-sq fw-normal">(<%= @activities.size %>)</span></h5>
-      <% if organiser? %>
-        <%= button_to generate_event_ideas_path(@event), class: "btn btn-sm btn-outline-sq",
-                      data: { turbo_submits_with: "Thinking…" } do %>
-          <%= icon("sparkles", size: 14) %> Generate ideas
-        <% end %>
+  <div class="col-xl-7 d-flex flex-column gap-3" data-controller="ideas">
+    <% if organiser? && @assistant_ready %>
+      <%= form_with url: generate_event_ideas_path(@event), class: "sq-card",
+                    data: { action: "turbo:submit-start->ideas#wait turbo:submit-end->ideas#done" } do %>
+        <fieldset>
+          <legend class="h5 fw-bold mb-3">What are you in the mood for?</legend>
+          <div class="moods">
+            <% PlanningAssistant::MOODS.each do |key, (label, _)| %>
+              <input type="radio" class="btn-check" name="mood" value="<%= key %>" id="mood-<%= key %>" <%= "checked" if key == "surprise" %>>
+              <label class="chip chip-button" for="mood-<%= key %>"><%= label %></label>
+            <% end %>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn btn-lime mt-3" data-turbo-submits-with="Finding ideas…"><%= icon("sparkles", size: 16) %> Get 4 AI ideas</button>
+        <p class="small text-muted-sq mt-2 mb-0">Uses your group's free days, budgets and preferences. Check prices and opening times before you go.</p>
       <% end %>
-    </div>
+      <div class="waiting" data-ideas-target="waiting" role="status" hidden>
+        <span class="visually-hidden">Finding ideas for your group</span>
+        <% 3.times do %><div class="sq-card skeleton"><i></i><b></b><b></b></div><% end %>
+      </div>
+    <% end %>
+
+    <h5 class="fw-bold mb-0">On the list <span class="text-muted-sq fw-normal">(<%= @activities.size %>)</span></h5>
 
     <%= form_with url: event_poll_path(@event), method: :post, class: "d-flex flex-column gap-3",
                   data: { turbo_confirm: (@event.poll ? "This replaces the current vote. Continue?" : nil) } do %>
       <% if @activities.empty? %>
-        <div class="sq-card text-muted-sq">No ideas yet. Ask the assistant, or add your own idea below.</div>
+        <div class="sq-card text-muted-sq">No ideas yet. <%= organiser? && @assistant_ready ? "Pick a mood above, or add" : "Add" %> your own below.</div>
       <% end %>
 
-      <% @activities.each_with_index do |activity, index| %>
+      <% @activities.each do |activity| %>
         <% tag_name = organiser? ? :label : :div %>
         <%= content_tag tag_name, class: "sq-card idea", for: ("activity-#{activity.id}" if organiser?) do %>
-          <span class="dot dot-<%= dots[index % dots.size] %>"></span>
+          <span class="idea-icon avatar-<%= ApplicationHelper::AVATAR_COLORS[activity.id % 5] %>"><%= icon(activity_icon(activity), size: 20) %></span>
           <div class="flex-grow-1" style="min-width:0">
             <div class="fw-bold"><%= activity.name %></div>
             <% if activity.description.present? %>

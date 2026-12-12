@@ -1,4 +1,5 @@
 <% content_for :title, @event.name %>
+<% if flash[:celebrate] %><div data-controller="confetti" data-turbo-temporary></div><% end %>
 <div class="sq-header">
   <div>
     <h1 class="sq-title text-lime">It's a plan.</h1>
@@ -6,14 +7,17 @@
       <%= @winner.name %> won<%= " with #{pluralize(@votes, 'vote')}" if @votes.positive? %>. Everyone can see it in the group chat.
     </p>
   </div>
-  <span class="chip chip-lime">Event status: confirmed</span>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <% if @event.starts_at %><span class="countdown"><%= countdown(@event.starts_at) %></span><% end %>
+    <%= render "shared/invite_button", group: @group, event: @event unless guest? %>
+  </div>
 </div>
 
 <div class="row g-4">
   <div class="col-xl-8">
     <div class="sq-card sq-card-accent p-4 p-lg-5">
       <div class="d-flex align-items-center gap-3 mb-3">
-        <span class="icon-badge" style="padding: 12px; border-radius: 14px"><%= icon("sparkles", size: 24) %></span>
+        <span class="idea-icon idea-icon-lg avatar-lime"><%= icon(activity_icon(@winner), size: 26) %></span>
         <div>
           <h2 class="fw-bold mb-0" style="font-size: 40px; letter-spacing: -.04em"><%= @winner.name %></h2>
           <div class="small text-muted-sq"><%= @event.name %> · <%= @group.name %></div>
@@ -42,7 +46,10 @@
         <%= link_to event_chat_path(@event), class: "btn btn-lime" do %><%= icon("message", size: 16) %> Open group chat<% end %>
         <% if @event.starts_at %>
           <%= link_to google_calendar_url(@event), class: "btn btn-outline-sq", target: "_blank", rel: "noopener" do %>
-            <%= icon("calendar", size: 16) %> Add to calendar
+            <%= icon("calendar", size: 16) %> Google Calendar
+          <% end %>
+          <%= link_to event_plan_path(@event, format: :ics), class: "btn btn-outline-sq", data: { turbo: false } do %>
+            <%= icon("calendar", size: 16) %> Apple / Outlook
           <% end %>
         <% end %>
         <% if @participant.going? %>
@@ -82,7 +89,7 @@
           <% unless mine %><%= avatar(message.participant.user, size: 28) %><% end %>
           <div class="bubble">
             <% unless mine %><div class="bubble-author"><%= message.participant.user.display_name %></div><% end %>
-            <%= message.content %>
+            <span class="bubble-text"><%= message.content %></span>
           </div>
         </div>
       <% end %>

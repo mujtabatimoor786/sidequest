@@ -1,0 +1,20 @@
+<%# locals: (group:, event: nil) -%>
+<%# Every way to send the invite link. The Share button only shows where the device has a share menu. %>
+<% url = join_url(group.invite_token) %>
+<% text = invite_text(group, event) %>
+<div class="share" data-controller="share" data-share-title-value="<%= group.name %>" data-share-text-value="<%= text %>" data-share-url-value="<%= url %>">
+  <div class="share-link">
+    <input class="form-control" readonly value="<%= url %>" aria-label="Invite link" data-action="focus->share#select">
+    <button type="button" class="btn btn-lime" data-copy="<%= url %>">Copy</button>
+  </div>
+  <div class="share-ways">
+    <button type="button" class="btn btn-sm btn-outline-sq" data-share-target="native" data-action="share#open" hidden><%= icon("share", size: 16) %> Share</button>
+    <%= link_to "https://wa.me/?#{{ text: "#{text} #{url}" }.to_query}", class: "btn btn-sm btn-outline-sq", target: "_blank", rel: "noopener" do %><%= icon("message", size: 16) %> WhatsApp<% end %>
+    <%= link_to "https://t.me/share/url?#{{ url: url, text: text }.to_query}", class: "btn btn-sm btn-outline-sq", target: "_blank", rel: "noopener" do %><%= icon("send", size: 16) %> Telegram<% end %>
+    <%= mail_to nil, class: "btn btn-sm btn-outline-sq", subject: "Join #{group.name} on SideQuest", body: "#{text}\n\n#{url}" do %><%= icon("mail", size: 16) %> Email<% end %>
+  </div>
+  <div class="share-qr">
+    <div class="qr" role="img" aria-label="QR code for the invite link"><%= qr_code(url) %></div>
+    <p class="small text-muted-sq mb-0">Together right now? Let them scan this with their phone camera.</p>
+  </div>
+</div>

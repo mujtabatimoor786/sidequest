@@ -5,7 +5,8 @@ class InvitationsController < ApplicationController
   skip_before_action :authenticate_user!
 
   def show
-    @group = Group.find_by!(invite_token: params[:token])
+    @group = Group.find_by(invite_token: params[:token])
+    return render(:expired, status: :not_found) unless @group
     return welcome unless user_signed_in?
 
     member = @group.members.find_or_create_by!(user: current_user)
@@ -14,7 +15,8 @@ class InvitationsController < ApplicationController
       member.member!
       member.join_open_events
     end
-    event = @group.events.where.not(status: :confirmed).order(created_at: :desc).first
+    event = @group.events.where.not(status: :confirmed).order(created_at: :desc).first ||
+            @group.events.confirmed.where(starts_at: Time.current..).order(:starts_at).first
     notice = new_here ? "You're in! Welcome to #{@group.name}." : "You're already in #{@group.name}."
     redirect_to event || @group, notice: notice
   end

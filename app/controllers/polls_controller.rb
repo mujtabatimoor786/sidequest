@@ -50,6 +50,7 @@ class PollsController < ApplicationController
         content: "It's a plan! #{winner.activity.name} on #{day.strftime('%A %-d %B')} at 19:00. See you there!"
       )
     end
+    flash[:celebrate] = true # confetti, once
     redirect_to event_plan_path(@event), notice: "It's a plan!"
   end
 end

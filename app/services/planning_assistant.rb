@@ -9,6 +9,25 @@ class PlanningAssistant
   KEYS = %w[OPENAI_API_KEY ANTHROPIC_API_KEY GEMINI_API_KEY].freeze
   IDEA_FIELDS = %w[name description price_per_person duration_minutes location].freeze
 
+  # Moods the organiser can pick before asking for ideas
+  MOODS = {
+    "surprise" => ["Surprise us", "a varied mix, with at least one unusual idea"],
+    "chill"    => ["Chill",       "relaxed and easy to talk during, with little effort"],
+    "active"   => ["Active",      "physical or sporty, and fine for beginners"],
+    "food"     => ["Food",        "built around eating, cooking or tasting something"],
+    "outdoors" => ["Outdoors",    "outside, with a backup in case of bad weather"],
+    "creative" => ["Creative",    "making or learning something together"],
+    "cheap"    => ["Low budget",  "free or under 10 euros per person"]
+  }.freeze
+
+  # Button => the question it sends
+  QUICK_QUESTIONS = {
+    "Best day?"         => "Which day works best, and why?",
+    "Cheaper"           => "Can you suggest something cheaper?",
+    "What if it rains?" => "What if it rains?",
+    "Suits everyone?"   => "Do the ideas on the list suit everyone's preferences?"
+  }.freeze
+
   def self.configured?
     KEYS.any? { |key| ENV[key].present? }
   end
@@ -29,8 +48,8 @@ class PlanningAssistant
   end
 
   # Returns an array of hashes ready for Activity.create!
-  def ideas(count: 4)
-    text = new_chat.ask(ideas_prompt(count)).content.to_s
+  def ideas(count: 4, mood: nil)
+    text = new_chat.ask(ideas_prompt(count, mood)).content.to_s
     json = text[/\[.*\]/m]
     raise Error, "The assistant did not send a list of ideas. Please try again." unless json
 
@@ -94,9 +113,12 @@ class PlanningAssistant
     PROMPT
   end
 
-  def ideas_prompt(count)
+  def ideas_prompt(count, mood)
+    taken = @event.activities.pluck(:name)
     <<~PROMPT
       Suggest #{count} different activities for this group.
+      Mood: #{MOODS.fetch(mood, MOODS["surprise"]).last}.
+      #{"Already on the list, so do not repeat: #{taken.join('; ')}." if taken.any?}
       Reply with ONLY a JSON array and no other text. Each item must have:
       "name" (string), "description" (one sentence on why it fits this group),
       "price_per_person" (integer, euros), "duration_minutes" (integer),
