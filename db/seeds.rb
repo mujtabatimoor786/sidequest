@@ -143,5 +143,8 @@ climb = crew.events.create!(
   offsets.each { |offset| person.availabilities.create!(available_on: friday + offset) }
 end
 
+puts "Creating open plans..."
+load Rails.root.join("db/seeds/open_plans.rb")
+
 puts "Done! #{User.count} users, #{Group.count} groups, #{Event.count} events."
 puts "Log in with alex@sidequest.app / #{PASSWORD}"

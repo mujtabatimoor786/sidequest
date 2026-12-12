@@ -24,6 +24,22 @@ class Event < ApplicationRecord
 
   after_create :set_up_planning
 
+  # Events of the user's groups, plus the open plans they joined as a guest
+  scope :visible_to, ->(user) {
+    joined = Participant.going.joins(:member, :event)
+                        .where(members: { user_id: user.id, role: :guest }, events: { status: :confirmed })
+    where(group_id: user.regular_members.select(:group_id)).or(where(id: joined.select(:event_id)))
+  }
+
+  # Planned events this user can go to: open plans, and the ones in their own groups.
+  # Most people going first, then the soonest.
+  scope :trending_for, ->(user) {
+    confirmed.where.not(activity_id: nil).where(starts_at: Time.current..)
+             .merge(where(open_to_all: true).or(where(group_id: user.regular_members.select(:group_id))))
+             .order(Arel.sql("(SELECT COUNT(*) FROM participants WHERE participants.event_id = events.id AND participants.status = 1) DESC"),
+                    :starts_at)
+  }
+
   def status_label
     STATUS_LABELS[status]
   end
@@ -53,7 +69,7 @@ class Event < ApplicationRecord
   private
 
   def set_up_planning
-    group.members.find_each { |member| participants.create!(member: member) }
+    group.regular_members.find_each { |member| participants.create!(member: member) }
     create_ai_chat!
     create_group_chat!
   end

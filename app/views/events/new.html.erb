@@ -42,10 +42,10 @@
     <div class="sq-card">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="fw-bold mb-0"><%= @group.name %> · who's in?</h5>
-        <span class="chip chip-lime"><%= pluralize(@group.members.count, "friend") %></span>
+        <span class="chip chip-lime"><%= pluralize(@group.regular_members.count, "friend") %></span>
       </div>
       <div class="row g-3">
-        <% @group.members.includes(:user).each do |member| %>
+        <% @group.regular_members.includes(:user).each do |member| %>
           <div class="col-4">
             <div class="sq-row text-center d-flex flex-column align-items-center gap-2 py-3" style="border-color: var(--sq-accent-line)">
               <%= avatar(member.user, size: 44) %>

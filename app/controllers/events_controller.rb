@@ -16,7 +16,7 @@ class EventsController < ApplicationController
 
   # /events/:id sends you to the step the event is at
   def show
-    event = Event.joins(group: :members).where(members: { user_id: current_user.id }).find(params[:id])
+    event = Event.visible_to(current_user).find(params[:id])
     redirect_to helpers.event_step_path(event)
   end
 

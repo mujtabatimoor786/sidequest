@@ -1,5 +1,6 @@
 class GroupMessagesController < ApplicationController
   include EventScoped
+  skip_before_action :members_only!
 
   def create
     content = params[:content].to_s.strip

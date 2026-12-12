@@ -34,8 +34,8 @@
       </div>
       <div class="detail-row">
         <span class="text-muted-sq"><%= icon("users") %></span><span class="label">Going</span>
-        <%= avatar_stack(@going.map(&:user), size: 28) %>
-        <span class="fw-semibold"><%= pluralize(@going.size, "friend") %></span>
+        <%= avatar_stack(@going.first(5).map(&:user), size: 28) %>
+        <span class="fw-semibold"><%= pluralize(@going.size, "person") %></span>
       </div>
 
       <div class="d-flex flex-wrap gap-2 mt-4">
@@ -45,9 +45,29 @@
             <%= icon("calendar", size: 16) %> Add to calendar
           <% end %>
         <% end %>
-        <%= link_to "Plan something else", new_group_event_path(@group), class: "btn btn-ghost" %>
+        <% if @participant.going? %>
+          <%= button_to "I can't make it", event_attendance_path(@event), method: :delete, class: "btn btn-ghost" %>
+        <% elsif @event.starts_at&.future? %>
+          <%= button_to "I'm going", event_attendance_path(@event), class: "btn btn-outline-sq" %>
+        <% end %>
+        <%= link_to "Plan something else", new_group_event_path(@group), class: "btn btn-ghost" unless guest? %>
       </div>
     </div>
+
+    <% if organiser? %>
+      <div class="sq-card d-flex flex-wrap align-items-center gap-3 mt-4">
+        <div style="flex: 1 1 280px">
+          <h5 class="fw-bold mb-1"><%= @event.open_to_all? ? "New people can join this plan" : "Let new people join?" %></h5>
+          <p class="small text-muted-sq mb-0">
+            Anyone with a SideQuest account can see an open plan under Trending plans: what, when, where and who is going.
+            People who join also see new chat messages, but not your group's other events, days, budgets or earlier messages.
+          </p>
+        </div>
+        <%= button_to @event.open_to_all? ? "Close to new people" : "Open this plan", event_plan_path(@event), method: :patch,
+                      params: { open_to_all: @event.open_to_all? ? "0" : "1" },
+                      class: "btn #{@event.open_to_all? ? "btn-outline-sq" : "btn-lime"}" %>
+      </div>
+    <% end %>
   </div>
 
   <div class="col-xl-4">

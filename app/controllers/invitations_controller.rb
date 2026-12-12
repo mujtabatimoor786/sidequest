@@ -9,8 +9,13 @@ class InvitationsController < ApplicationController
     return welcome unless user_signed_in?
 
     member = @group.members.find_or_create_by!(user: current_user)
+    new_here = member.previously_new_record? || member.guest?
+    if member.guest? # came in through an open plan, now invited to the whole group
+      member.member!
+      member.join_open_events
+    end
     event = @group.events.where.not(status: :confirmed).order(created_at: :desc).first
-    notice = member.previously_new_record? ? "You're in! Welcome to #{@group.name}." : "You're already in #{@group.name}."
+    notice = new_here ? "You're in! Welcome to #{@group.name}." : "You're already in #{@group.name}."
     redirect_to event || @group, notice: notice
   end
 
@@ -18,6 +23,6 @@ class InvitationsController < ApplicationController
 
   def welcome
     store_location_for(:user, join_path(@group.invite_token))
-    @members = @group.members.includes(:user).order(role: :desc, created_at: :asc)
+    @members = @group.regular_members.includes(:user).order(role: :desc, created_at: :asc)
   end
 end

@@ -22,7 +22,8 @@ Rails.application.routes.draw do
       post :close
     end
     resources :poll_votes, only: :create
-    resource :plan, only: :show                      # "It's a plan."
+    resource :plan, only: %i[show update]            # "It's a plan." + open it to new people
+    resource :attendance, only: %i[create destroy]   # join a plan / can't make it
     resource :chat, only: :show                      # group chat
     resources :group_messages, only: :create
   end

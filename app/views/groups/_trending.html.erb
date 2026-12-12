@@ -1,0 +1,53 @@
+<%# locals: (events:) -%>
+<%# Planned events with the most people going. Open plans can be joined by anyone with an account. %>
+<section class="mt-5" aria-labelledby="trending-title">
+  <h2 class="h4 fw-bold mb-1" id="trending-title">Trending plans</h2>
+  <p class="text-muted-sq mb-3">The group voted, the date is set. Join one that looks fun.</p>
+
+  <% if events.empty? %>
+    <div class="sq-card text-muted-sq">No open plans right now. When an organiser opens a plan to new people, you can join it here.</div>
+  <% else %>
+    <div class="row g-4">
+      <% events.each do |event| %>
+        <% going = event.participants.select(&:going?).map(&:user) %>
+        <% voted = event.poll ? event.poll.poll_votes.size : 0 %>
+        <div class="col-md-6 col-xl-4">
+          <article class="sq-card h-100 d-flex flex-column gap-3">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <h3 class="h5 fw-bold mb-1"><%= event.activity.name %></h3>
+                <% if event.open_to_all? %><span class="chip chip-lime flex-shrink-0">Open to all</span><% end %>
+              </div>
+              <div class="small text-muted-sq"><%= event.name %>, with <%= event.group.name %></div>
+            </div>
+
+            <ul class="plan-facts">
+              <li><%= icon("calendar", size: 16) %> <%= event.starts_at.strftime("%a %-d %b, %H:%M") %></li>
+              <% if (place = event.location.presence || event.activity.location.presence) %>
+                <li><%= icon("pin", size: 16) %> <%= place %></li>
+              <% end %>
+              <% if event.activity.price_per_person %>
+                <li><%= icon("wallet", size: 16) %> <%= event.activity.price_per_person.zero? ? "Free" : "€#{event.activity.price_per_person} per person" %></li>
+              <% end %>
+              <% if voted.positive? %>
+                <li><%= icon("vote", size: 16) %> <%= pluralize(voted, "person") %> voted</li>
+              <% end %>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2 mt-auto">
+              <%= avatar_stack(going.first(5), size: 28) %>
+              <span class="small fw-medium"><%= going.size %> going<%= ", including you" if going.include?(current_user) %></span>
+            </div>
+
+            <% if going.include?(current_user) %>
+              <%= link_to "See the plan", event_plan_path(event), class: "btn btn-outline-sq w-100" %>
+            <% else %>
+              <%= button_to "Join this plan", event_attendance_path(event), class: "btn btn-lime w-100",
+                            "aria-label": "Join this plan: #{event.activity.name}" %>
+            <% end %>
+          </article>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

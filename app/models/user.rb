@@ -4,7 +4,8 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   has_many :members, dependent: :destroy
-  has_many :groups, through: :members
+  has_many :regular_members, -> { regular }, class_name: "Member"
+  has_many :groups, through: :regular_members
 
   validates :name, presence: true, length: { maximum: 40 }
 

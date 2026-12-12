@@ -96,7 +96,7 @@ class NextStep
   end
 
   def people
-    @people ||= event.participants.includes(:availabilities, member: :user).order(:id).to_a
+    @people ||= event.participants.joins(:member).merge(Member.regular).includes(:availabilities, member: :user).order(:id).to_a
   end
 
   # Days that have already passed don't help the group pick a date

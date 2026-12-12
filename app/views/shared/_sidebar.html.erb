@@ -9,10 +9,12 @@
 
     <% if defined?(@event) && @event&.persisted? %>
       <div class="sq-nav-label" title="<%= @event.name %>"><%= @event.name %></div>
+      <% unless defined?(@member) && @member&.guest? %>
       <%= nav_link "Availability", event_availability_path(@event), "calendar", active: controller_name == "availabilities" %>
       <%= nav_link "Ideas", event_ideas_path(@event), "sparkles", active: controller_name == "ideas" %>
       <% if @event.poll %>
         <%= nav_link "Vote", event_poll_path(@event), "vote", active: controller_name == "polls" %>
+      <% end %>
       <% end %>
       <% if @event.confirmed? %>
         <%= nav_link "Plan", event_plan_path(@event), "flag", active: controller_name == "plans" %>

@@ -1,0 +1,23 @@
+<%# locals: (steps:) -%>
+<div class="sq-card">
+  <h5 class="fw-bold mb-3">Your events</h5>
+  <% if steps.empty? %>
+    <p class="text-muted-sq mb-0">No events yet. Open a group and press “New event”.</p>
+  <% else %>
+    <div class="d-flex flex-column gap-2">
+      <% steps.each do |step| %>
+        <% event = step.event %>
+        <%= link_to event_path(event), class: "sq-row d-flex align-items-center gap-3" do %>
+          <span class="icon-box"><%= icon("calendar") %></span>
+          <div class="flex-grow-1" style="min-width:0">
+            <div class="fw-semibold text-truncate"><%= event.name %></div>
+            <div class="small text-muted-sq">
+              <%= event.group.name %><%= " · #{event.starts_at.strftime('%a %-d %b, %H:%M')}" if event.starts_at %>
+            </div>
+          </div>
+          <%= next_step_chip(step) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

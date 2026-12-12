@@ -4,7 +4,8 @@ class Group < ApplicationRecord
   # events first, so participants are removed before members
   has_many :events, dependent: :destroy
   has_many :members, dependent: :destroy
-  has_many :users, through: :members
+  has_many :regular_members, -> { regular }, class_name: "Member"
+  has_many :users, through: :regular_members
 
   validates :name, presence: true, length: { maximum: 50 }
 
