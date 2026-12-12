@@ -1,0 +1,119 @@
+<%# Five friends planning a sidequest: the shared calendar and the vote on the wall, the route on the table.
+    Drawn inline so the wall, table and cards follow the dark and light theme. %>
+<figure class="planning-scene">
+  <svg viewBox="0 0 640 440" role="img" aria-label="Five friends around a table planning an outing together, with a map, a shared calendar and a vote.">
+    <rect class="scene-wall" width="640" height="440" />
+    <path class="scene-light" d="M286 46 H354 L520 440 H120 Z" />
+    <path class="scene-cord" d="M320 0 V22" />
+    <path fill="#F2A46F" d="M306 20 H334 L360 48 H280 Z" />
+    <ellipse cx="320" cy="48" rx="40" ry="5" fill="#FFE9C9" />
+
+    <%# Shared calendar, with the best date picked %>
+    <g>
+      <rect class="scene-card" x="36" y="34" width="134" height="104" rx="12" />
+      <rect class="scene-line" x="50" y="47" width="52" height="8" rx="4" />
+      <% 3.times do |row| %>
+        <% 5.times do |col| %>
+          <rect class="<%= [row, col] == [1, 3] ? "scene-best" : "scene-cell" %>" x="<%= 50 + col * 22 %>" y="<%= 66 + row * 21 %>" width="17" height="16" rx="4" />
+        <% end %>
+      <% end %>
+      <path d="M120 95 l3.5 3.5 6 -7" fill="none" stroke="#0B1220" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <%# The group's vote %>
+    <g>
+      <rect class="scene-card" x="470" y="34" width="134" height="92" rx="12" />
+      <% [["#B9F06B", 78], ["#8FA3F5", 46], ["#6FCDBE", 28]].each_with_index do |(color, width), i| %>
+        <circle cx="489" cy="<%= 55 + i * 25 %>" r="6" fill="<%= color %>" />
+        <rect class="scene-cell" x="504" y="<%= 51 + i * 25 %>" width="84" height="8" rx="4" />
+        <rect x="504" y="<%= 51 + i * 25 %>" width="<%= width %>" height="8" rx="4" fill="<%= color %>" />
+      <% end %>
+    </g>
+
+    <%# Left: hair in a bun, blue jumper %>
+    <g transform="translate(76 236)">
+      <circle cx="-6" cy="-40" r="15" fill="#8A3B22" />
+      <path fill="#8FA3F5" d="M-58 130 C-58 74 -42 54 -14 46 Q0 56 14 46 C42 54 58 74 58 130 V220 H-58 Z" />
+      <path fill="#D99A72" d="M-10 20 H10 V46 Q0 56 -10 46 Z" />
+      <ellipse rx="27" ry="31" fill="#E8B48E" />
+      <path fill="#8A3B22" d="M-29 6 C-36 -44 34 -48 28 -4 C20 -20 6 -22 -4 -20 C-16 -16 -22 -8 -24 8 Z" />
+      <g fill="#20283A"><circle cx="-1" cy="4" r="2.8" /><circle cx="17" cy="4" r="2.8" /></g>
+      <path d="M2 16 Q10 22 17 15" fill="none" stroke="#20283A" stroke-width="2.4" stroke-linecap="round" />
+    </g>
+
+    <%# Right: glasses, gold jumper, hand up to vote %>
+    <g transform="translate(556 236)">
+      <path fill="#DCC57F" d="M-58 130 C-58 74 -42 54 -14 46 Q0 56 14 46 C42 54 58 74 58 130 V220 H-58 Z" />
+      <path fill="#E0B48F" d="M-10 20 H10 V46 Q0 56 -10 46 Z" />
+      <ellipse rx="27" ry="31" fill="#F2CFB0" />
+      <path fill="#C98B3C" d="M29 4 C36 -42 -32 -50 -28 -6 C-20 -14 -10 -19 2 -18 C16 -17 22 -8 25 4 Z" />
+      <g fill="none" stroke="#20283A" stroke-width="2.2"><circle cx="-16" cy="4" r="7.5" /><circle cx="3" cy="4" r="7.5" /><path d="M-8.5 3 H-4.5 M10.5 3 L24 0" /></g>
+      <g fill="#20283A"><circle cx="-17" cy="5" r="2.4" /><circle cx="2" cy="5" r="2.4" /></g>
+      <path d="M-15 17 Q-7 24 1 17" fill="none" stroke="#20283A" stroke-width="2.4" stroke-linecap="round" />
+    </g>
+
+    <%# Behind the table, left: long dark hair, teal jumper %>
+    <g transform="translate(188 176)">
+      <path fill="#33211F" d="M-34 0 C-40 -48 40 -48 34 0 C36 26 42 44 38 62 H-38 C-42 44 -36 26 -34 0 Z" />
+      <path fill="#6FCDBE" d="M-58 130 C-58 74 -42 54 -14 46 Q0 56 14 46 C42 54 58 74 58 130 V220 H-58 Z" />
+      <path fill="#A96C49" d="M-10 20 H10 V46 Q0 56 -10 46 Z" />
+      <ellipse rx="27" ry="31" fill="#C98A62" />
+      <path fill="#33211F" d="M-29 4 C-30 -42 30 -42 29 4 C25 -10 14 -20 4 -23 C-6 -14 -22 -10 -29 4 Z" />
+      <g fill="#20283A"><circle cx="-6" cy="5" r="2.8" /><circle cx="13" cy="5" r="2.8" /></g>
+      <path d="M-5 16 Q4 25 12 16 Z" fill="#FFFFFF" stroke="#20283A" stroke-width="2" stroke-linejoin="round" />
+    </g>
+
+    <%# Behind the table, right: curly hair and beard, orange jumper %>
+    <g transform="translate(452 176)">
+      <path fill="#F2A46F" d="M-58 130 C-58 74 -42 54 -14 46 Q0 56 14 46 C42 54 58 74 58 130 V220 H-58 Z" />
+      <path fill="#6E432B" d="M-10 20 H10 V46 Q0 56 -10 46 Z" />
+      <ellipse rx="27" ry="31" fill="#8C5A3C" />
+      <path fill="#1E1718" d="M-27 4 C-26 34 -12 38 0 38 C12 38 26 34 27 4 C22 14 14 11 -4 11 C-16 11 -22 14 -27 4 Z" />
+      <g fill="#1E1718"><circle cx="-25" cy="-12" r="10" /><circle cx="-17" cy="-25" r="12" /><circle cx="0" cy="-31" r="13" /><circle cx="17" cy="-25" r="12" /><circle cx="25" cy="-12" r="10" /><circle cx="-6" cy="-21" r="9" /><circle cx="8" cy="-21" r="9" /></g>
+      <g fill="#141A28"><circle cx="-13" cy="2" r="2.8" /><circle cx="6" cy="2" r="2.8" /></g>
+      <path d="M-11 18 Q-3 25 5 18 Z" fill="#FFFFFF" />
+    </g>
+
+    <%# Middle: the one with the idea, lime jumper, pointing at the goal %>
+    <g transform="translate(320 148)">
+      <path fill="#B9F06B" d="M-58 130 C-58 74 -42 54 -14 46 Q0 56 14 46 C42 54 58 74 58 130 V220 H-58 Z" />
+      <path fill="#DDA780" d="M-10 20 H10 V46 Q0 56 -10 46 Z" />
+      <ellipse rx="27" ry="31" fill="#F0C7A4" />
+      <path fill="#5A3824" d="M-29 2 C-36 -40 -12 -50 8 -46 C30 -44 34 -20 29 2 C26 -12 20 -18 8 -18 C-6 -18 -18 -18 -23 -12 C-27 -8 -28 -4 -29 2 Z" />
+      <g fill="#20283A"><circle cx="-8" cy="5" r="2.8" /><circle cx="11" cy="5" r="2.8" /></g>
+      <path d="M-7 16 Q2 26 11 16 Z" fill="#FFFFFF" stroke="#20283A" stroke-width="2" stroke-linejoin="round" />
+    </g>
+
+    <%# Table with the route, a phone and drinks %>
+    <ellipse class="scene-table-edge" cx="320" cy="412" rx="312" ry="100" />
+    <ellipse class="scene-table" cx="320" cy="402" rx="312" ry="100" />
+    <path fill="#F7FAFD" d="M232 338 L408 338 L446 424 L194 424 Z" />
+    <path fill="#DCE8F3" d="M291 338 L349 338 L362 424 L278 424 Z" />
+    <path d="M238 402 C262 352 300 372 318 388 S356 408 384 366" fill="none" stroke="#54657F" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8" />
+    <circle cx="238" cy="402" r="6" fill="#6FCDBE" /><circle cx="318" cy="388" r="6" fill="#8FA3F5" />
+    <path d="M388 368 V346" stroke="#20283A" stroke-width="3" stroke-linecap="round" />
+    <path fill="#7CC21F" d="M388 345 L408 351 L388 358 Z" />
+    <g transform="rotate(-14 128 394)"><rect x="112" y="376" width="30" height="42" rx="6" fill="#20283A" /><rect x="115" y="380" width="24" height="34" rx="3" fill="#B9F06B" /></g>
+    <g><path d="M533 372 q14 0 12 10 q-2 8 -13 7" fill="none" stroke="#F2A46F" stroke-width="5" /><path fill="#F2A46F" d="M502 364 H534 L531 394 Q518 401 505 394 Z" /><ellipse cx="518" cy="364" rx="16" ry="5" fill="#5A3824" /></g>
+
+    <%# Arms reach over the table, so they come last %>
+    <g fill="none" stroke-width="22" stroke-linecap="round">
+      <path stroke="#7A90EC" d="M116 312 C128 338 138 352 158 368" />
+      <path stroke="#57B8A8" d="M230 254 C246 290 236 318 238 342" />
+      <path stroke="#57B8A8" d="M146 254 C132 290 144 318 168 336" />
+      <path stroke="#E58F56" d="M410 254 C396 290 404 312 418 342" />
+      <path stroke="#E58F56" d="M494 254 C508 290 506 316 494 340" />
+      <path stroke="#A3DD52" d="M280 226 C262 262 268 298 288 320" />
+      <path stroke="#A3DD52" d="M360 226 C384 258 384 288 374 318" />
+      <path stroke="#CBB064" d="M514 312 C504 338 486 356 468 372" />
+      <path stroke="#CBB064" d="M598 312 C622 296 622 262 612 232" />
+    </g>
+    <circle cx="165" cy="374" r="11" fill="#E8B48E" />
+    <circle cx="239" cy="352" r="11" fill="#C98A62" /><circle cx="176" cy="342" r="11" fill="#C98A62" />
+    <circle cx="422" cy="351" r="11" fill="#8C5A3C" /><circle cx="490" cy="349" r="11" fill="#8C5A3C" />
+    <circle cx="295" cy="327" r="11" fill="#F0C7A4" />
+    <g stroke="#F0C7A4" stroke-linecap="round"><circle cx="372" cy="328" r="10" fill="#F0C7A4" stroke="none" /><path d="M374 332 L381 345" stroke-width="7" /></g>
+    <circle cx="461" cy="378" r="11" fill="#F2CFB0" />
+    <g stroke="#F2CFB0" stroke-width="6" stroke-linecap="round"><circle cx="609" cy="219" r="11" fill="#F2CFB0" stroke="none" /><path d="M602 214 L599 199 M608 211 L607 194 M614 212 L616 197 M600 222 L592 214" /></g>
+  </svg>
+</figure>

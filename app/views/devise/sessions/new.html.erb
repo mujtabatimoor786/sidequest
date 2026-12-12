@@ -3,7 +3,7 @@
 <% login_error = flash[:alert].presence
    flash.delete(:alert) %>
 <div class="auth">
-  <%= render "shared/hero" %>
+  <%= render "shared/hero", scene: true %>
 
   <div class="auth-panel">
     <div class="sq-card auth-card<%= " is-error" if login_error %>">

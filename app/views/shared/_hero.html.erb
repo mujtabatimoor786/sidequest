@@ -1,4 +1,6 @@
-<section class="auth-hero">
+<%# locals: (scene: false) -%>
+<%# scene: true shows the picture of friends planning instead of the animated quest map. %>
+<section class="auth-hero<%= " auth-hero-scene" if scene %>">
   <div class="d-flex align-items-center gap-3">
     <span class="sq-wordmark">SIDEQUEST</span>
     <small class="text-muted-sq">Social planning, reimagined</small>
@@ -8,6 +10,9 @@
     Start with an idea, even a vague one. Your friends share when they're free, and SideQuest does the rest.
   </p>
 
+  <% if scene %>
+    <%= render "shared/planning_scene" %>
+  <% else %>
   <%# How every event moves in SideQuest: idea → availability → vote → plan.
       Drawn once on page load; the friends meet at the final stop. %>
   <figure class="quest-map" aria-label="How a plan comes together: someone has an idea, everyone shares when they're free, the group votes, and it's a plan.">
@@ -41,4 +46,5 @@
       <% end %>
     </div>
   </figure>
+  <% end %>
 </section>

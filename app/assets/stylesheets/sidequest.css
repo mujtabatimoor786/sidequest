@@ -33,6 +33,10 @@
   --sq-accent-line: #B9F06B;
   --sq-accent-display: #B9F06B;
   --sq-trail: #243147;
+  --sq-scene-wall: #22345A;
+  --sq-scene-light: rgba(255, 233, 201, .09);
+  --sq-scene-table: #4A5F8C;
+  --sq-scene-table-edge: #374A72;
   --sq-focus-ring: rgba(185, 240, 107, .15);
   --sq-warn: #F2A46F;
   --sq-warn-soft: rgba(242, 164, 111, .1);
@@ -58,6 +62,10 @@
   --sq-accent-line: #64961A;
   --sq-accent-display: #4A8505;
   --sq-trail: #9DAEC4;
+  --sq-scene-wall: #CFDFF1;
+  --sq-scene-light: rgba(255, 255, 255, .45);
+  --sq-scene-table: #A9BEDA;
+  --sq-scene-table-edge: #8CA4C5;
   --sq-focus-ring: rgba(100, 150, 26, .25);
   --sq-warn: #A3480C;
   --sq-warn-soft: #FDEEE2;
@@ -337,6 +345,21 @@ details.sq-card summary::-webkit-details-marker { display: none; }
   .quest-stop-right .quest-stop-label, .quest-stop-left .quest-stop-label { transform: translateY(-50%); }
 }
 
+/* Login picture: friends planning together (shared/_planning_scene) */
+.auth-hero-scene { gap: 24px; padding-block: 48px; }
+.auth-hero-scene h1 { font-size: clamp(40px, 4.4vw, 60px); }
+.planning-scene { margin: 8px 0 0; width: 100%; max-width: 600px; }
+.planning-scene svg { display: block; width: 100%; height: auto; border-radius: 24px; }
+.scene-wall { fill: var(--sq-scene-wall); }
+.scene-light { fill: var(--sq-scene-light); }
+.scene-cord { stroke: var(--sq-muted); stroke-width: 3; }
+.scene-card { fill: var(--sq-surface); stroke: var(--sq-border); }
+.scene-cell { fill: var(--sq-track); }
+.scene-line { fill: var(--sq-muted); }
+.scene-best { fill: var(--sq-lime); }
+.scene-table { fill: var(--sq-scene-table); }
+.scene-table-edge { fill: var(--sq-scene-table-edge); }
+
 /* Sign-in form */
 .auth-card { transition: border-color .2s; }
 .auth-card.is-error { border-color: color-mix(in srgb, var(--sq-warn) 60%, transparent); animation: auth-shake .42s cubic-bezier(.36, .07, .19, .97) both; }
@@ -422,5 +445,8 @@ details.sq-card summary::-webkit-details-marker { display: none; }
   .auth-panel { width: 100%; border-left: none; border-top: 1px solid var(--sq-border); }
   .auth-card { padding: 28px; }
   .quest-map { display: none; }
+  .auth-hero-scene { padding-block: 32px; }
+  .auth-hero-scene > p { display: none; }
+  .planning-scene { margin: 0 auto; max-width: 480px; }
   .chat { height: 70vh; }
 }
